@@ -65,7 +65,7 @@ export async function kakaoKeyword(key, query, size = 5) {
   u.searchParams.set('query', query);
   u.searchParams.set('size', String(size));
   const r = await getJSON(u, { headers: { Authorization: `KakaoAK ${key}` } });
-  if (!r.ok) return { error: r.status, docs: [] };
+  if (!r.ok) return { error: `${r.status} ${r.data?.message || r.data?.errorType || ''}`.trim(), docs: [] };
   return { docs: r.data?.documents || [] };
 }
 

@@ -93,10 +93,12 @@ export function namesFromText(text, location) {
 
 const norm = (s) => String(s || '').replace(/\s+/g, '').toLowerCase();
 
+let lastKakaoError = '';
 async function searchNames(k, names, reason) {
   const found = [];
   for (const q of names) {
-    const { docs } = await kakaoKeyword(k.kakao, q, 3);
+    const { docs, error } = await kakaoKeyword(k.kakao, q, 3);
+    if (error) { lastKakaoError = error; break; }
     for (const d of docs) {
       const p = placeFromKakao(d);
       const strong = norm(p.name).includes(norm(q)) || norm(q).includes(norm(p.name));
@@ -157,6 +159,7 @@ export default async function handler(req, res) {
 
   const steps = [];
   let clues = null;
+  lastKakaoError = '';
 
   if (mode === 'link') {
     if (!/^https?:\/\//i.test(url)) return send(res, 400, { error: 'http(s) 링크가 필요해요.' });
@@ -166,9 +169,12 @@ export default async function handler(req, res) {
 
     if (clues) {
       const names = namesFromText(clues.text, clues.location);
+      // 이름 표시가 없으면 제목 앞부분(예: "경복궁 - 위키백과" → "경복궁")도 후보로 써요.
+      const head = String(clues.title || '').split(/\s[-|·:]\s|\s\|\s|｜/)[0].replace(/[#📍\[\]【】]/g, '').trim();
+      if (head && head.length <= 30 && !names.includes(head)) names.push(head);
       if (names.length) {
         const found = await searchNames(k, names, '게시물 글');
-        steps.push(`글에서 뽑은 이름 ${names.length}개로 카카오 검색 → ${found.length}곳`);
+        steps.push(lastKakaoError ? `카카오 검색 실패(${lastKakaoError})` : `글에서 뽑은 이름 ${names.length}개로 카카오 검색 → ${found.length}곳`);
         if (found.some((f) => f.confidence >= 0.8)) {
           return send(res, 200, { demo: false, usedAI: false, candidates: found, clues: { title: clues.title, source: clues.source }, steps });
         }
