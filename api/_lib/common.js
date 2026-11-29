@@ -6,6 +6,8 @@ export const env = (k) => (process.env[k] || '').trim();
 export const keys = () => ({
   youtube: env('YOUTUBE_API_KEY'),
   kakao: env('KAKAO_REST_KEY'),
+  naverId: env('NAVER_CLIENT_ID'),
+  naverSecret: env('NAVER_CLIENT_SECRET'),
   tour: env('TOURAPI_KEY'),
   anthropic: env('ANTHROPIC_API_KEY'),
 });
@@ -97,4 +99,66 @@ export function placeFromKakao(doc) {
     lng: Number(doc.x),
     placeUrl: doc.place_url || '',
   };
+}
+
+// ---------- 네이버 지역 검색 (NAVER API HUB) ----------
+// 키: 네이버 클라우드 플랫폼 > NAVER API HUB 에서 만든 Application의 Client ID / Client Secret
+const NAVER_BASE = () => env('NAVER_API_BASE') || 'https://naverapihub.apigw.ntruss.com/search/v1/local';
+const stripTags = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
+const toDeg = (v) => { const n = Number(v); return Math.abs(n) > 1000 ? n / 1e7 : n; };
+
+function catFromNaver(c) {
+  c = String(c || '');
+  if (/카페|커피|디저트|베이커리/.test(c)) return 'cafe';
+  if (/음식|식당|요리|한식|양식|일식|중식|분식|주점|고기|국수|칼국수|해물/.test(c)) return 'food';
+  if (/공원|해수욕장|해변|산|자연|숲|계곡|폭포|오름|섬/.test(c)) return 'nature';
+  if (/박물관|미술관|궁|사찰|유적|관광|명소|전시/.test(c)) return 'culture';
+  if (/쇼핑|시장|백화점|상가/.test(c)) return 'shopping';
+  return 'indoor';
+}
+
+export async function naverLocal(k, query, size = 5) {
+  const u = new URL(NAVER_BASE());
+  u.searchParams.set('query', query);
+  u.searchParams.set('display', String(Math.min(5, size)));
+  u.searchParams.set('start', '1');
+  u.searchParams.set('sort', 'random');
+  u.searchParams.set('format', 'json');
+  const r = await getJSON(u, { headers: { 'X-NCP-APIGW-API-KEY-ID': k.naverId, 'X-NCP-APIGW-API-KEY': k.naverSecret } });
+  if (!r.ok) return { error: `naver ${r.status} ${r.data?.errorMessage || r.data?.error?.message || r.data?.message || ''}`.trim(), places: [] };
+  const places = (r.data?.items || []).map((it) => {
+    const name = stripTags(it.title);
+    const addr = it.roadAddress || it.address || '';
+    let h = 0; for (const ch of name + addr) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return {
+      kakaoId: 'n' + h.toString(36),
+      name,
+      category: (it.category || '').replace(/>/g, ' > '),
+      cat: catFromNaver(it.category),
+      address: addr,
+      area: addr.split(' ').slice(0, 2).join(' '),
+      phone: it.telephone || '',
+      lat: toDeg(it.mapy),
+      lng: toDeg(it.mapx),
+      placeUrl: `https://map.naver.com/p/search/${encodeURIComponent(name + ' ' + addr.split(' ').slice(0, 3).join(' '))}`,
+      provider: 'naver',
+    };
+  });
+  return { places };
+}
+
+// 장소 검색: 네이버 키가 있으면 네이버, 없으면 카카오를 씁니다.
+export function placeProvider(k) {
+  if (k.naverId && k.naverSecret) return 'naver';
+  if (k.kakao) return 'kakao';
+  return '';
+}
+export async function searchPlace(k, query, size = 3) {
+  const p = placeProvider(k);
+  if (p === 'naver') return naverLocal(k, query, size);
+  if (p === 'kakao') {
+    const { docs, error } = await kakaoKeyword(k.kakao, query, size);
+    return { error, places: docs.map((d) => ({ ...placeFromKakao(d), provider: 'kakao' })) };
+  }
+  return { error: 'no provider', places: [] };
 }

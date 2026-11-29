@@ -8,7 +8,7 @@
 // 3) 못 찾았거나 캡처 이미지면 그때만 Claude를 불러 장소 후보를 읽게 합니다.
 // AI는 "어디인지"만 추정합니다. 영업시간·요금은 /api/detail 이 공식 데이터에서 가져와요.
 
-import { keys, send, overLimit, getJSON, kakaoKeyword, placeFromKakao, env } from './_lib/common.js';
+import { keys, send, overLimit, getJSON, searchPlace, placeProvider, env } from './_lib/common.js';
 
 export const config = { maxDuration: 30 };
 
@@ -109,10 +109,9 @@ let lastKakaoError = '';
 async function searchNames(k, names, reason) {
   const found = [];
   for (const q of names) {
-    const { docs, error } = await kakaoKeyword(k.kakao, q, 3);
+    const { places, error } = await searchPlace(k, q, 3);
     if (error) { lastKakaoError = error; break; }
-    for (const d of docs) {
-      const p = placeFromKakao(d);
+    for (const p of places) {
       const strong = norm(p.name).includes(norm(q)) || norm(q).includes(norm(p.name));
       found.push({ ...p, query: q, confidence: strong ? 0.8 : 0.5, reason });
     }
@@ -166,8 +165,10 @@ export default async function handler(req, res) {
   const image = body.image ? String(body.image) : '';
   if (image.length > 4_000_000) return send(res, 413, { error: '이미지가 너무 커요.' });
 
-  // 카카오 키가 없으면 장소 확정을 못 하므로 앱이 시뮬레이션으로 돌아가게 알려 줍니다.
-  if (!k.kakao) return send(res, 200, { demo: true, reason: 'KAKAO_REST_KEY 없음' });
+  // 장소 검색 키(네이버 또는 카카오)가 없으면 장소 확정을 못 하므로 앱이 시뮬레이션으로 돌아가게 알려 줍니다.
+  const provider = placeProvider(k);
+  if (!provider) return send(res, 200, { demo: true, reason: '장소 검색 키 없음 (NAVER_CLIENT_ID/SECRET 또는 KAKAO_REST_KEY)' });
+  const pname = provider === 'naver' ? '네이버' : '카카오';
 
   const steps = [];
   let clues = null;
@@ -186,7 +187,7 @@ export default async function handler(req, res) {
       if (head && head.length <= 30 && !names.includes(head)) names.push(head);
       if (names.length) {
         const found = await searchNames(k, names, '게시물 글');
-        steps.push(lastKakaoError ? `카카오 검색 실패(${lastKakaoError})` : `글에서 뽑은 이름 ${names.length}개로 카카오 검색 → ${found.length}곳`);
+        steps.push(lastKakaoError ? `${pname} 검색 실패(${lastKakaoError})` : `글에서 뽑은 이름 ${names.length}개로 ${pname} 검색 → ${found.length}곳`);
         if (found.some((f) => f.confidence >= 0.8)) {
           return send(res, 200, { demo: false, usedAI: false, candidates: found, clues: { title: clues.title, source: clues.source }, steps });
         }
@@ -207,14 +208,14 @@ export default async function handler(req, res) {
   const found = [];
   for (const c of ai.list) {
     const q = [c.name, c.area].filter(Boolean).join(' ');
-    let { docs } = await kakaoKeyword(k.kakao, q, 2);
-    if (!docs.length && c.name) ({ docs } = await kakaoKeyword(k.kakao, c.name, 2));
-    for (const d of docs) {
-      found.push({ ...placeFromKakao(d), query: q, confidence: Math.min(0.9, Number(c.confidence) || 0.5), reason: c.evidence || 'AI 추정' });
+    let { places } = await searchPlace(k, q, 2);
+    if (!places.length && c.name) ({ places } = await searchPlace(k, c.name, 2));
+    for (const p of places) {
+      found.push({ ...p, query: q, confidence: Math.min(0.9, Number(c.confidence) || 0.5), reason: c.evidence || 'AI 추정' });
     }
   }
   const seen = new Set();
   const candidates = found.filter((f) => (seen.has(f.kakaoId) ? false : seen.add(f.kakaoId))).slice(0, 5);
-  steps.push(`카카오 검색 → ${candidates.length}곳`);
+  steps.push(`${pname} 검색 → ${candidates.length}곳`);
   return send(res, 200, { demo: false, usedAI: true, candidates, clues: clues && { title: clues.title, source: clues.source }, steps });
 }
