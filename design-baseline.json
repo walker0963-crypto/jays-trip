@@ -1,0 +1,256 @@
+{
+ "tool": "mobile-design-review",
+ "version": 1,
+ "date": "2026-11-28T11:45:00+09:00",
+ "scope": "Jay's Trip PWA (HTML/JS, not React Native): welcome, discover (foreign/domestic), basket, trip, today, memories, alerts, booking center, detail/scenario/wizard/controls sheets",
+ "designScore": "A",
+ "slopScore": "A",
+ "categories": {
+  "navigation": "A",
+  "anatomy": "A",
+  "typography": "A",
+  "color": "A",
+  "surfaces": "A",
+  "states": "A",
+  "interaction": "A",
+  "forms": "A",
+  "performance": "A",
+  "copy": "A"
+ },
+ "findings": [
+  {
+   "id": "FINDING-001",
+   "impact": "medium",
+   "category": "navigation",
+   "tell": 28,
+   "summary": "Three stacked header layers (brand bar + mode segment + phase banner) take ~140px before content",
+   "status": "fixed",
+   "fix": "single 56px top bar; mode/region/stage moved into one trip-settings sheet"
+  },
+  {
+   "id": "FINDING-002",
+   "impact": "medium",
+   "category": "navigation",
+   "tell": 27,
+   "summary": "Booking center is a pseudo-tab with an in-content '< back to my trip' text link and a duplicate tab row",
+   "status": "fixed",
+   "fix": "booking center has header back + title; duplicate in-content tab row replaced by one segmented control"
+  },
+  {
+   "id": "FINDING-003",
+   "impact": "medium",
+   "category": "anatomy",
+   "tell": null,
+   "summary": "Every screen opens with the same English uppercase eyebrow + 24px title + gray subtitle rhythm (6.1)",
+   "status": "fixed",
+   "fix": "English eyebrows removed; see FINDING-022 for remaining title+lede rhythm"
+  },
+  {
+   "id": "FINDING-004",
+   "impact": "high",
+   "category": "anatomy",
+   "tell": 19,
+   "summary": "42 touch targets under 44px on one screen (language 40x30, mode segment 30h, text links 29h, chips 37h, xs buttons 34h)",
+   "status": "fixed",
+   "fix": "all controls >= 44px (chips 36px visual + 46px hit area)"
+  },
+  {
+   "id": "FINDING-005",
+   "impact": "medium",
+   "category": "anatomy",
+   "tell": 1,
+   "summary": "Emoji used as icons everywhere: 304 symbols in UI strings (quick actions, categories, empty states, toasts, headers)",
+   "status": "fixed",
+   "fix": "Lucide icon set only; 0 emoji rendered on 30+ checked screens/sheets"
+  },
+  {
+   "id": "FINDING-006",
+   "impact": "medium",
+   "category": "typography",
+   "tell": null,
+   "summary": "33 distinct font sizes and weights 700-900 mixed; no type-scale tokens",
+   "status": "fixed",
+   "fix": "5 type tokens (28/19/15/12.5/11) + 2 component sizes"
+  },
+  {
+   "id": "FINDING-007",
+   "impact": "medium",
+   "category": "color",
+   "tell": 6,
+   "summary": "Gray soup: 79 distinct hex values inline in CSS, several gray families",
+   "status": "fixed",
+   "fix": "23 hex values, all inside light/dark token blocks"
+  },
+  {
+   "id": "FINDING-008",
+   "impact": "medium",
+   "category": "color",
+   "tell": 2,
+   "summary": "15 gradients incl. the generic blue gradient hero, live card and dark gradient booking hero (max 1 per app)",
+   "status": "fixed",
+   "fix": "1 gradient left: photo text scrim"
+  },
+  {
+   "id": "FINDING-009",
+   "impact": "medium",
+   "category": "color",
+   "tell": null,
+   "summary": "No dark mode (6.2)",
+   "status": "fixed",
+   "fix": "dark mode via prefers-color-scheme tokens"
+  },
+  {
+   "id": "FINDING-010",
+   "impact": "medium",
+   "category": "surfaces",
+   "tell": 3,
+   "summary": "Card-stack screens: Today, Alerts, Booking center, Trip are piles of white bordered rounded cards",
+   "status": "fixed",
+   "fix": "hairline rows; grouped containers only for settings-like lists"
+  },
+  {
+   "id": "FINDING-011",
+   "impact": "medium",
+   "category": "surfaces",
+   "tell": 4,
+   "summary": "Icon chip rows: 40x40 tinted squares leading recommendation, alert, promo and checklist rows",
+   "status": "fixed",
+   "fix": "naked 20px icons, no tinted chips"
+  },
+  {
+   "id": "FINDING-012",
+   "impact": "medium",
+   "category": "surfaces",
+   "tell": 11,
+   "summary": "13 different corner radii (7-26px), no shape lock",
+   "status": "fixed",
+   "fix": "radius scale 8/12/20 (+ circles, 2px bars)"
+  },
+  {
+   "id": "FINDING-013",
+   "impact": "medium",
+   "category": "surfaces",
+   "tell": 10,
+   "summary": "Badge confetti: 'sample/illustrative/choose' pills on nearly every section head",
+   "status": "fixed",
+   "fix": "section badges removed"
+  },
+  {
+   "id": "FINDING-014",
+   "impact": "medium",
+   "category": "surfaces",
+   "tell": 8,
+   "summary": "Stat-triplet blocks on Basket, Trip and Booking activity regardless of whether the numbers matter",
+   "status": "fixed",
+   "fix": "stat triplets replaced by one summary line / one hero number"
+  },
+  {
+   "id": "FINDING-015",
+   "impact": "medium",
+   "category": "interaction",
+   "tell": 35,
+   "summary": "No press feedback on most touchables (only .primary has :active)",
+   "status": "fixed",
+   "fix": ".press scale feedback on every touchable"
+  },
+  {
+   "id": "FINDING-016",
+   "impact": "medium",
+   "category": "interaction",
+   "tell": null,
+   "summary": "Sheet/fade animations ignore prefers-reduced-motion",
+   "status": "fixed",
+   "fix": "prefers-reduced-motion disables all motion"
+  },
+  {
+   "id": "FINDING-017",
+   "impact": "medium",
+   "category": "copy",
+   "tell": 33,
+   "summary": "Em/en dashes in visible strings (29 occurrences incl. ranges and titles)",
+   "status": "fixed",
+   "fix": "0 dashes rendered; data ranges use ~"
+  },
+  {
+   "id": "FINDING-018",
+   "impact": "polish",
+   "category": "copy",
+   "tell": 33,
+   "summary": "LLM-cute lines ('Seoul is yours', '걱정 없이') and repeated demo disclaimers on every screen",
+   "status": "fixed",
+   "fix": "cute lines removed; one honesty note per screen"
+  },
+  {
+   "id": "FINDING-019",
+   "impact": "polish",
+   "category": "forms",
+   "tell": 34,
+   "summary": "Search input relies on placeholder only (no accessible label)",
+   "status": "fixed",
+   "fix": "aria-label on search"
+  },
+  {
+   "id": "FINDING-020",
+   "impact": "polish",
+   "category": "states",
+   "tell": null,
+   "summary": "Photos pop in without a sized placeholder on first load",
+   "status": "fixed",
+   "fix": "thumbnails have sized fill + category icon under photo"
+  },
+  {
+   "id": "FINDING-021",
+   "impact": "polish",
+   "category": "copy",
+   "tell": null,
+   "summary": "Seoul place hours/price/transit strings are English-only in Korean mode (detail sheet)",
+   "status": "open"
+  },
+  {
+   "id": "FINDING-022",
+   "impact": "polish",
+   "category": "anatomy",
+   "tell": null,
+   "summary": "Display title + gray lede still opens 4 of 5 tab roots; consider dropping ledes once users learn the app",
+   "status": "open"
+  }
+ ],
+ "dismissed": [
+  "tell 13 ScrollView-of-map: place lists are bounded (<= 18 rows), static",
+  "tell 32 Alert.alert: no native alert/confirm; destructive confirms use an in-app sheet",
+  "tell 38 offline state: app is local-first (no network layer), offline N/A",
+  "tell 2 indigo hex family: 0 hits"
+ ],
+ "trunkTest": {
+  "welcome": "PASS",
+  "discover": "PASS",
+  "basket": "PASS",
+  "trip": "PASS",
+  "today": "PASS",
+  "alerts": "PASS",
+  "bookingCenter": "PASS",
+  "detailSheet": "PASS"
+ },
+ "unverified": [
+  "real iOS Safari / Android Chrome devices",
+  "1.3x font scale",
+  "keyboard overlap on wizard inputs",
+  "installed-PWA splash"
+ ],
+ "previous": {
+  "designScore": "B",
+  "slopScore": "B+",
+  "categories": {
+   "navigation": "B",
+   "anatomy": "C",
+   "typography": "A-",
+   "color": "C+",
+   "surfaces": "C",
+   "states": "A",
+   "interaction": "B",
+   "forms": "A",
+   "performance": "A",
+   "copy": "A-"
+  }
+ }
+}

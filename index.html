@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<meta name="theme-color" content="#F3EEE3" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1A1814" media="(prefers-color-scheme: dark)" />
+<meta name="color-scheme" content="light dark" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Jay's Trip" />
+<meta name="description" content="SNS에서 저장한 장소를 여행 일정으로, Jay's Trip" />
+<title>Jay's Trip · 여행 바구니 & 일정</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<style id="fonts">@font-face{font-family:'NanumSquareRound';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/NanumSquareRoundR.woff2) format('woff2')}@font-face{font-family:'NanumSquareRound';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/NanumSquareRoundB.woff2) format('woff2')}@font-face{font-family:'NanumSquareRound';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/NanumSquareRoundEB.woff2) format('woff2')}.muted{color:var(--ink3)}.cand .main small+small{display:block;margin-top:2px}
+</style>
+<style>
+/*
+ VOICE   calm travel notebook; real place photos carry the UI, chrome stays quiet
+ IDEA    a pocket itinerary: hanging times, stamped accent, photos like pasted prints
+ PICTURE place photography (Wikimedia Commons) + one timeline per day
+ COLOUR  neutral paper/ink ramp, single vermilion accent (Korean signage/stamp red)
+ TYPE    NanumSquareRound R/B/EB; 28/19/15/13.5/13/11.5; weights 400/700/800, no faux bold
+ LAYOUT  20px gutters, hairline-grouped rows, 8/12/20 radii, 44px touch floor
+*/
+:root{
+ --bg:#F7F7F5;--surface:#FFFFFF;--fill:#EFF0EE;--line:#E4E6E3;
+ --ink:#151917;--ink2:#4A524E;--ink3:#7C8580;
+ --accent:#D94F30;--accent-ink:#FFFFFF;--accent-soft:color-mix(in srgb,var(--accent) 10%,transparent);
+ --pos:#2F7D5B;--caution:#A86A12;--neg:#C0392B;
+ --scrim:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.62));
+ --r1:8px;--r2:12px;--r3:20px;--rbtn:var(--r2);--rchip:var(--r1);--rseg:var(--r2);
+ --accent-fg:var(--accent);--group-bg:var(--surface);--group-border:1px solid var(--line);--group-shadow:none;--nav-bg:var(--surface);
+ --pad:20px;
+ --t-display:800 28px/1.3 var(--font);--t-title:800 19px/1.35 var(--font);--t-body:400 15px/1.65 var(--font);--t-body-b:700 15px/1.45 var(--font);--t-label:700 13.5px/1.3 var(--font);--t-cap:400 13px/1.55 var(--font);--t-micro:700 11.5px/1.35 var(--font);
+ --font:"NanumSquareRound","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",-apple-system,"Segoe UI",sans-serif;
+ --font-cute:var(--font);
+ --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+ --e2:0 -8px 40px rgba(0,0,0,.18);
+ color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+ --bg:#111312;--surface:#1A1D1C;--fill:#232826;--line:#2A2F2D;
+ --ink:#ECEEEC;--ink2:#B4BBB7;--ink3:#858D89;
+ --accent:#F06A4B;--accent-ink:#141615;--pos:#5FB98E;--caution:#D7A04A;--neg:#E06A5C;
+ --e2:0 -8px 40px rgba(0,0,0,.6);color-scheme:dark}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{font-synthesis:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:var(--t-body);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+button:disabled{opacity:.35;cursor:not-allowed}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.i.sm{width:16px;height:16px}.i.lg{width:24px;height:24px}
+#app{position:relative;max-width:480px;height:100%;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+@media (min-width:520px){html,body{background:color-mix(in srgb,var(--bg) 88%,var(--ink))}#app{border-inline:1px solid var(--line)}}
+#top{flex-shrink:0;padding-top:var(--sat);background:var(--bg);z-index:5}
+#screen{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#nav{flex-shrink:0;display:grid;grid-template-columns:repeat(5,1fr);padding:0 4px var(--sab);background:var(--nav-bg);border-top:1px solid var(--line);z-index:5}
+/* press feedback (tell 35) */
+.press{transition:transform .12s ease,background-color .12s ease,opacity .12s}
+.press:active{transform:scale(.97)}
+.row.press:active,.rowbtn:active{transform:none;background:var(--fill)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.press:active{transform:none}}
+/* top bar */
+.topbar{height:56px;display:flex;align-items:center;gap:4px;padding:0 8px 0 var(--pad)}
+.brand{font:800 20px/1 var(--font);letter-spacing:-.2px;margin-right:auto;white-space:nowrap}
+.switcher{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px 0 12px;border-radius:var(--r2);font:var(--t-label);color:var(--ink2);max-width:62%}
+.switcher span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.switcher .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.iconbtn{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--r2);color:var(--ink2);flex-shrink:0;position:relative}
+.iconbtn.on{color:var(--accent-fg)}
+.lang{font:var(--t-label);color:var(--ink2);width:44px;height:44px;border-radius:var(--r2)}
+/* tab bar */
+.tab{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink3);font:700 11.5px/1.2 var(--font);position:relative}
+.tab.on{color:var(--ink)}
+.tab.on .i{color:var(--accent-fg)}
+.tab .badge{position:absolute;top:6px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--ink);color:var(--bg);font:800 10px/16px var(--font);text-align:center}
+.tab .dotn{position:absolute;top:9px;left:calc(50% + 8px);width:7px;height:7px;border-radius:50%;background:var(--accent)}
+/* page */
+.page{padding:4px var(--pad) calc(32px + var(--sab))}
+.h-display{font:var(--t-display);letter-spacing:0;margin:12px 0 4px;text-wrap:balance}
+.lede{font:var(--t-body);color:var(--ink2);margin:0 0 20px}
+.sec{margin-top:32px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sec-h h2{font:var(--t-title);letter-spacing:0;margin:0}
+.sec-h .meta{font:var(--t-cap);color:var(--ink3)}
+.tlink{display:inline-flex;align-items:center;gap:2px;min-height:44px;font:var(--t-label);color:var(--accent-fg);white-space:nowrap}
+.foot{font:var(--t-cap);color:var(--ink3);margin:32px 0 0}
+.meta-line{font:var(--t-cap);color:var(--ink3);margin:0}
+.tab-num{font-variant-numeric:tabular-nums}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border-radius:var(--rbtn);font:var(--t-body-b);text-decoration:none;text-align:center}
+.btn.block{display:flex;width:100%}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.secondary{background:var(--fill);color:var(--ink)}
+.btn.line{border:1px solid var(--line);color:var(--ink);background:var(--surface)}
+.btn.small{min-height:44px;padding:0 14px;font:var(--t-label)}
+.btn.danger{color:var(--neg)}
+.btn-row{display:flex;gap:8px;margin-top:16px}.btn-row>*{flex:1}
+/* segmented + chips */
+.seg{display:flex;background:var(--fill);border-radius:var(--rseg);margin:0 0 16px}
+.seg button{flex:1;min-height:44px;padding:4px;background-clip:content-box;border-radius:var(--rseg);font:var(--t-label);color:var(--ink2);white-space:nowrap}
+.seg button.on{background-color:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 4px var(--fill)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--pad));padding:2px var(--pad) 4px}
+.chips::-webkit-scrollbar{display:none}
+.chip{position:relative;flex:none;height:36px;padding:0 14px;border-radius:var(--rchip);border:1px solid var(--line);background:var(--surface);font:var(--t-label);color:var(--ink2);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.chip::after,.hit::after{content:"";position:absolute;inset:-5px 0}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip .n{color:inherit;opacity:.6;font-variant-numeric:tabular-nums}
+/* search */
+.search{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;background:var(--fill);border-radius:var(--r2);color:var(--ink3);margin-bottom:12px}
+.search input{flex:1;border:0;outline:0;background:transparent;font:var(--t-body);color:var(--ink);height:100%}
+/* rows */
+.rows{margin:0}
+.row{display:flex;align-items:center;gap:14px;min-height:56px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left;position:relative}
+.row:last-child{border-bottom:0}
+.row .main{flex:1;min-width:0}
+.row .t{font:var(--t-body-b);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font:var(--t-cap);color:var(--ink3);margin:2px 0 0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.row .lead{width:24px;display:grid;place-items:center;color:var(--ink2)}
+.row .trail{font:var(--t-cap);color:var(--ink3);white-space:nowrap;display:flex;align-items:center;gap:2px}
+.row .trail.ok{color:var(--pos)}
+.group{background:var(--group-bg);border-radius:var(--r2);padding:0 16px;border:var(--group-border);box-shadow:var(--group-shadow)}
+.thumb{width:64px;height:64px;border-radius:var(--r1);overflow:hidden;flex-shrink:0;position:relative;background:var(--fill);display:grid;place-items:center;color:var(--ink3)}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb.sm{width:48px;height:48px}
+.tagline{font:var(--t-micro);color:var(--ink3);margin-top:4px;display:flex;gap:6px;align-items:center}
+.tagline .w{color:var(--caution)}
+.save{color:var(--ink3)}.save.on{color:var(--accent-fg)}.save.on .i{fill:currentColor}
+/* hero blocks */
+.import{margin:4px 0 0}
+.import .btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.import .btns button{min-height:72px;border-radius:var(--r2);background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:var(--t-label);color:var(--ink)}
+.import .btns button .i{color:var(--accent-fg)}
+.rail{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--pad));padding:0 var(--pad);scroll-snap-type:x mandatory}
+.rail::-webkit-scrollbar{display:none}
+.post{flex:none;width:148px;height:196px;border-radius:var(--r2);overflow:hidden;position:relative;background:var(--fill);scroll-snap-align:start;text-align:left;color:#fff}
+.post img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.post::after{content:"";position:absolute;inset:0;background:var(--scrim)}
+.post .cap{position:absolute;left:12px;right:12px;bottom:12px;z-index:1}
+.post .cap b{display:block;font:var(--t-body-b);line-height:1.3}
+.post .cap small{font:var(--t-micro);opacity:.85}
+.post .src{position:absolute;left:10px;top:10px;z-index:1;font:var(--t-micro);background:rgba(0,0,0,.45);padding:4px 7px;border-radius:var(--r1)}
+/* progress */
+.bar{height:4px;border-radius:2px;background:var(--fill);overflow:hidden}
+.bar div{height:100%;background:var(--accent);border-radius:2px;transition:width .4s}
+/* basket */
+.clips{display:grid;grid-template-columns:1fr 1fr;gap:20px 12px}
+.clip{display:flex;flex-direction:column;gap:6px}
+.clip .media{aspect-ratio:4/5;border-radius:var(--r2);overflow:hidden;position:relative;background:var(--fill);display:grid;place-items:center;color:var(--ink3);width:100%}
+.clip .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.clip .media .src{position:absolute;left:8px;bottom:8px;font:var(--t-micro);color:#fff;background:rgba(0,0,0,.5);padding:4px 7px;border-radius:var(--r1)}
+.sel{position:absolute;right:0;top:0;width:48px;height:48px;display:grid;place-items:start end;padding:8px}
+.sel span{width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.25);display:grid;place-items:center;color:#fff}
+.sel.on span{background:var(--accent);border-color:var(--accent-fg)}
+.clip .t{font:var(--t-body-b);line-height:1.35;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.clip .st{font:700 12px/1.3 var(--font);color:var(--caution)}.clip .st.ok{color:var(--pos)}
+.clip .act{display:flex;gap:4px;margin-top:-4px}
+.sticky{position:sticky;bottom:0;margin:24px calc(-1 * var(--pad)) calc(-32px - var(--sab));padding:12px var(--pad) calc(12px + var(--sab));background:var(--surface);border-top:1px solid var(--line);z-index:3}
+.sticky .top-l{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font:var(--t-cap);color:var(--ink2)}
+/* trip */
+.summary{display:flex;align-items:center;gap:8px;margin:-8px 0 20px}
+.summary p{flex:1;margin:0;font:var(--t-cap);color:var(--ink2)}
+.toolbar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.stepper{display:flex;align-items:center;background:var(--fill);border-radius:var(--r2)}
+.stepper b{font:var(--t-label);min-width:40px;text-align:center}
+.tl{margin-top:8px}
+.tl-item{display:grid;grid-template-columns:52px 16px 1fr;gap:0 10px}
+.tl-time{font:800 17px/1.2 var(--font);font-variant-numeric:tabular-nums;padding-top:2px;text-align:right}
+.tl-rail{position:relative}
+.tl-rail::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--line)}
+.tl-item:first-child .tl-rail::before{top:8px}.tl-item:last-child .tl-rail::before{bottom:auto;height:8px}
+.tl-rail i{position:absolute;left:2px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--accent)}
+.tl-body{padding-bottom:20px}
+.tl-body h3{font:var(--t-body-b);margin:0}
+.tl-body p{font:var(--t-cap);color:var(--ink3);margin:2px 0 6px}
+.tl-photo{height:120px;border-radius:var(--r2);overflow:hidden;position:relative;background:var(--fill);margin:8px 0 4px}
+.tl-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tl-acts{display:flex;margin-left:-12px;flex-wrap:wrap}
+.tl-gap{grid-column:3;font:var(--t-micro);color:var(--ink3);margin:-12px 0 12px;display:flex;align-items:center;gap:4px}
+.tl-gap+.tl-item{}
+.anchor{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.anchor .main{flex:1}
+.anchor b{font:var(--t-body-b);font-variant-numeric:tabular-nums}.anchor small{display:block;font:var(--t-cap);color:var(--ink3)}
+.warn{font:var(--t-cap);color:var(--neg);margin:8px 0}
+.note{font:var(--t-cap);color:var(--ink3);margin:12px 0}
+.callout{font:var(--t-cap);color:var(--ink2);border-left:2px solid var(--accent);padding:2px 0 2px 12px;margin:12px 0}
+.callout.caution{border-color:var(--caution)}
+/* today */
+.next{border-radius:var(--r2);overflow:hidden;position:relative;aspect-ratio:16/11;background:var(--fill);margin-top:8px}
+.next img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.next::after{content:"";position:absolute;inset:0;background:var(--scrim)}
+.next .cap{position:absolute;left:16px;right:16px;bottom:14px;color:#fff;z-index:1}
+.next .cap small{font:var(--t-micro);opacity:.9}
+.next .cap h2{font:var(--t-title);margin:2px 0 0}
+.next .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink3)}
+.alertline{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:20px}
+.alertline .i{color:var(--accent-fg);margin-top:2px}
+.alertline b{font:var(--t-body-b)}.alertline p{font:var(--t-cap);color:var(--ink2);margin:2px 0 0}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);background:var(--group-bg);border:var(--group-border);box-shadow:var(--group-shadow);border-radius:var(--r2);padding:4px}
+.quick button{min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:var(--t-label);color:var(--ink);border-radius:var(--r1)}
+.quick button .i{color:var(--ink2)}
+.quick button.on .i{color:var(--accent-fg)}
+/* memories */
+.mosaic{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mosaic .m{aspect-ratio:1;border-radius:var(--r2);overflow:hidden;position:relative;background:var(--fill);color:#fff}
+.mosaic .m:first-child{grid-column:1/-1;aspect-ratio:16/10}
+.mosaic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mosaic .m::after{content:"";position:absolute;inset:0;background:var(--scrim)}
+.mosaic .m span{position:absolute;left:12px;bottom:10px;z-index:1;font:var(--t-body-b)}
+.bignum{font:800 44px/1 var(--font);letter-spacing:-1px;font-variant-numeric:tabular-nums}
+/* alerts */
+.unread{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:8px}
+/* booking */
+.pagehead{display:flex;align-items:center;gap:4px;height:48px;margin:0 calc(-1 * var(--pad) + 8px)}
+.pagehead h1{font:var(--t-title);margin:0}
+.prep{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 0 10px}
+.prep small{font:var(--t-cap);color:var(--ink3)}
+.datechips{font:var(--t-cap);color:var(--ink2);margin:10px 0 20px}
+.status{font:700 12px/1.3 var(--font);color:var(--ink3)}.status.ok{color:var(--pos)}.status.bad{color:var(--neg)}
+.rec{padding:14px 0;border-bottom:1px solid var(--line)}
+.rec:last-child{border-bottom:0}
+.rec h4{font:var(--t-body-b);margin:4px 0 2px}.rec p{font:var(--t-cap);color:var(--ink3);margin:0}
+.log{font:500 11px/1.7 ui-monospace,Menlo,monospace;color:var(--ink3);margin-top:8px}
+/* welcome */
+.welcome{padding:24px var(--pad) calc(32px + var(--sab))}
+.mode{display:block;width:100%;text-align:left;margin-top:16px}
+.mode .ph{aspect-ratio:16/9;border-radius:var(--r2);overflow:hidden;position:relative;background:var(--fill)}
+.mode .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mode h2{font:var(--t-title);margin:12px 0 2px;display:flex;align-items:center;justify-content:space-between}
+.mode h2 .i{color:var(--accent-fg)}
+.mode p{font:var(--t-cap);color:var(--ink3);margin:0}
+.flow{font:var(--t-cap);color:var(--ink2);margin-top:32px;padding-top:16px;border-top:1px solid var(--line)}
+/* sheets */
+#modal .layer{position:fixed;inset:0;z-index:50;background:rgba(10,12,11,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .18s}
+.sheet{width:100%;max-width:480px;max-height:92%;overflow-y:auto;background:var(--bg);border-radius:var(--r3) var(--r3) 0 0;padding:8px var(--pad) calc(24px + var(--sab));box-shadow:var(--e2);animation:up .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(32px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 8px}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -8px 8px 0}
+.sh h2{font:var(--t-title);margin:0}
+.sheet p{font:var(--t-body);color:var(--ink2);margin:0 0 12px}
+.sheet .sub{font:var(--t-cap);color:var(--ink3)}
+.hero-ph{aspect-ratio:4/3;border-radius:var(--r2);overflow:hidden;position:relative;background:var(--fill);display:grid;place-items:center;color:var(--ink3);margin-bottom:6px}
+.hero-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.credit{font:var(--t-micro);color:var(--ink3);margin:0 0 14px}.credit a{color:var(--ink2)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:16px 0;font:var(--t-cap)}
+.kv dt{color:var(--ink3)}.kv dd{margin:0;color:var(--ink)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{min-height:56px;padding:10px 12px;border-radius:var(--r2);border:1px solid var(--line);background:var(--surface);text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.opt b{font:var(--t-body-b);font-size:15px}.opt span{font:var(--t-micro);color:var(--ink3)}
+.opt.on{border-color:var(--accent-fg);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+.opt .price{font:var(--t-label);color:var(--ink);font-variant-numeric:tabular-nums}
+.cand{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px;border-radius:var(--r2);border:1px solid var(--line);background:var(--surface);margin-bottom:8px}
+.cand.on{border-color:var(--accent-fg);box-shadow:inset 0 0 0 1px var(--accent)}
+.cand .main{flex:1;min-width:0}.cand b{font:var(--t-body-b)}.cand small{display:block;font:var(--t-cap);color:var(--ink3)}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex-shrink:0}
+.cand.on .radio{border:6px solid var(--accent)}
+.share{display:flex;align-items:center;gap:8px;margin-top:6px;font:var(--t-micro);color:var(--ink3)}
+.share .bar{flex:1}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0 16px}
+.steps button{min-height:44px;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;text-align:left;font:700 12px/1.3 var(--font);color:var(--ink3);padding-top:6px}
+.steps button::before{content:"";height:3px;border-radius:2px;background:var(--line)}
+.steps button.done::before,.steps button.on::before{background:var(--accent)}
+.steps button.on{color:var(--ink)}
+.form{display:flex;flex-direction:column;gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field label{display:block;font:var(--t-label);color:var(--ink2);margin-bottom:6px}
+.field input,.field select,.input{width:100%;height:48px;border:1px solid var(--line);border-radius:var(--r1);padding:0 12px;font:var(--t-body);font-size:16px;background:var(--surface);color:var(--ink);outline:0}
+.field input:focus,.field select:focus,.input:focus{border-color:var(--ink)}
+.upload{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px dashed var(--ink3);border-radius:var(--r2);padding:24px;text-align:center;cursor:pointer;color:var(--ink2)}
+.upload b{font:var(--t-body-b);color:var(--ink)}.upload span{font:var(--t-cap);color:var(--ink3)}.upload input{display:none}
+.upload img{max-width:100%;max-height:200px;border-radius:var(--r1)}
+.spinner{width:36px;height:36px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent-fg);margin:32px auto 16px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cr{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cr img{width:56px;height:42px;object-fit:cover;border-radius:var(--r1);flex-shrink:0}
+.cr div{font:var(--t-micro);color:var(--ink3);line-height:1.5}.cr b{font:var(--t-label);color:var(--ink)}.cr a{color:var(--ink2)}
+.regions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.region{border-radius:var(--r2);overflow:hidden;position:relative;aspect-ratio:4/3;background:var(--fill);color:#fff;text-align:left}
+.region img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.region::after{content:"";position:absolute;inset:0;background:var(--scrim)}
+.region span{position:absolute;left:12px;bottom:10px;z-index:1}
+.region b{display:block;font:var(--t-body-b)}.region small{font:var(--t-micro);opacity:.85}
+.region.on{box-shadow:inset 0 0 0 3px var(--accent)}
+.region.on::before{content:"";position:absolute;inset:0;border:3px solid var(--accent);border-radius:var(--r2);z-index:2}
+#toast{position:fixed;left:50%;bottom:calc(84px + var(--sab));transform:translate(-50%,12px);background:var(--ink);color:var(--bg);font:var(--t-label);border-radius:var(--r2);padding:12px 16px;opacity:0;pointer-events:none;transition:.2s;z-index:80;max-width:min(420px,88vw);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---- design themes (data-theme on <html>); 'note' = default above, follows system dark ---- */
+:root[data-theme=sea]{color-scheme:light;--bg:#F1F7F8;--surface:#FFFFFF;--fill:#E2EFF2;--line:#D3E4E8;--ink:#0E2A33;--ink2:#3B5862;--ink3:#6B8790;--accent:#0F8FA6;--accent-ink:#FFFFFF;--accent-fg:#0B7E93;--pos:#1F8A64;--caution:#A86A12;--neg:#C2413A;--r1:12px;--r2:18px;--r3:26px;--rbtn:999px;--rchip:999px;--rseg:999px;--group-border:0;--group-shadow:0 1px 2px rgba(14,42,51,.06),0 6px 20px rgba(14,42,51,.06);--e2:0 -8px 40px rgba(14,42,51,.18)}
+:root[data-theme=blossom]{color-scheme:light;--bg:#FFF6F7;--surface:#FFFFFF;--fill:#FCE9EE;--line:#F5D9E0;--ink:#3A2230;--ink2:#6A4A58;--ink3:#A0808E;--accent:#E8557F;--accent-ink:#FFFFFF;--accent-fg:#D9406C;--pos:#2E8A66;--caution:#B0711A;--neg:#C93A4A;--r1:14px;--r2:22px;--r3:30px;--rbtn:999px;--rchip:999px;--rseg:999px;--group-border:0;--group-shadow:0 2px 0 #F5D9E0,0 8px 24px rgba(232,85,127,.08);--nav-bg:#FFFFFF;--e2:0 -8px 40px rgba(58,34,48,.16)}
+:root[data-theme=hanji]{color-scheme:light dark;--bg:#F3EEE3;--surface:#FAF7F0;--fill:#E9E2D2;--line:#DCD2BE;--ink:#2A251E;--ink2:#564E3E;--ink3:#887F6C;--accent:#2E5B4E;--accent-ink:#F7F3EA;--accent-fg:#2E5B4E;--pos:#2E6B4E;--caution:#93641A;--neg:#A63A2C;--r1:4px;--r2:6px;--r3:14px;--rbtn:6px;--rchip:4px;--rseg:6px;--nav-bg:#FAF7F0;--e2:0 -6px 30px rgba(42,37,30,.16)}
+:root[data-theme=mono]{color-scheme:light;--bg:#FFFFFF;--surface:#FFFFFF;--fill:#F2F2F0;--line:#E7E7E4;--ink:#111111;--ink2:#444444;--ink3:#7A7A7A;--accent:#FFD21F;--accent-ink:#111111;--accent-fg:#111111;--pos:#1C7C54;--caution:#9A6A00;--neg:#C0392B;--r1:10px;--r2:14px;--r3:22px;--rbtn:14px;--rchip:999px;--rseg:14px;--accent-soft:rgba(255,210,31,.22)}
+:root[data-theme=mono] .tab.on .i{color:#111}:root[data-theme=mono] .tab.on::before{content:"";position:absolute;top:6px;width:36px;height:26px;border-radius:13px;background:#FFD21F;z-index:-1}:root[data-theme=mono] .tab{z-index:0}
+:root[data-theme=mono] .tlink{text-decoration:underline;text-decoration-color:#FFD21F;text-decoration-thickness:3px;text-underline-offset:3px}
+:root[data-theme=night]{color-scheme:dark;--bg:#0E1116;--surface:#161A21;--fill:#1F242D;--line:#272D37;--ink:#EEF1F5;--ink2:#B3BAC6;--ink3:#7F8896;--accent:#8EA8FF;--accent-ink:#0E1116;--accent-fg:#A3B8FF;--pos:#5FCB9A;--caution:#E2B15A;--neg:#F07B6E;--r1:10px;--r2:16px;--r3:24px;--rbtn:16px;--rchip:999px;--rseg:16px;--nav-bg:#12151B;--e2:0 -8px 40px rgba(0,0,0,.6)}
+@media (prefers-color-scheme:dark){:root[data-theme=hanji]{color-scheme:dark;--bg:#1A1814;--surface:#221F1A;--fill:#2B2721;--line:#353028;--ink:#EDE6D6;--ink2:#BFB6A2;--ink3:#8C846F;--accent:#7FB8A4;--accent-ink:#1A1814;--accent-fg:#8FC6B2;--pos:#7FC29C;--caution:#D9AE62;--neg:#E28672;--nav-bg:#1E1B17;--e2:0 -6px 30px rgba(0,0,0,.55)}}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.theme{border-radius:12px;border:1px solid var(--line);padding:10px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:92px;position:relative}
+.theme.on{box-shadow:inset 0 0 0 2px var(--accent-fg);border-color:transparent}
+.theme .sw{display:flex;gap:4px}.theme .sw i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.08)}
+.theme b{font:var(--t-label)}.theme small{font:400 11.5px/1.3 var(--font);opacity:.75}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top"></header>
+  <main id="screen"></main>
+  <nav id="nav"></nav>
+</div>
+<div id="modal"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+/* =========================================================
+   Jay's Trip — SNS 여행 바구니 · 일정 · 현장 대응 · 예약 준비 앱
+   (프로토타입 v9.1의 모든 기능을 하나의 앱 엔진으로 재구현)
+   ========================================================= */
+
+/* ---------- 1. 데이터 ---------- */
+const PLACES=[
+{id:'seongsu-cafe',en:'Seongsu Café Street',ko:'성수 카페거리',area:'Seongsu',cat:'cafe',emoji:'☕',p1:'#e0a785',p2:'#8a655f',lat:37.5442,lng:127.0562,dur:70,indoor:true,price:'₩5,000~12,000',hours:'10:00~21:00',station:'Seongsu / Seoul Forest',book:false,short:'Industrial-chic cafés and desserts',krshort:'감각적인 카페와 디저트'},
+{id:'seoul-forest',en:'Seoul Forest',ko:'서울숲',area:'Seongsu',cat:'nature',emoji:'🌳',p1:'#81bea0',p2:'#2d746b',lat:37.5445,lng:127.0374,dur:80,indoor:false,price:'Free',hours:'Varies by facility',station:'Seoul Forest Station',book:false,short:'Green trails and easy walking',krshort:'도심 속 산책과 휴식'},
+{id:'seongsu-noodle',en:'Seongsu Noodle Spot (demo)',ko:'성수 면요리 맛집 (시연용)',area:'Seongsu',cat:'food',emoji:'🍜',p1:'#e7a05b',p2:'#c76b58',lat:37.5449,lng:127.054,dur:55,indoor:true,price:'₩11,000~18,000',hours:'11:00~21:00',station:'Seongsu Station',book:false,short:'Illustrative restaurant, not a verified venue',krshort:'실제 매장 정보가 아닌 시연용 식당'},
+{id:'gyeongbokgung',en:'Gyeongbokgung Palace',ko:'경복궁',area:'Jongno',cat:'culture',emoji:'🏯',p1:'#d4b388',p2:'#8b7c85',lat:37.5796,lng:126.977,dur:90,indoor:false,price:'Check official ticket',hours:'Check seasonal hours',station:'Gyeongbokgung Station',book:true,short:'Historic royal palace',krshort:'조선 왕궁의 대표 명소'},
+{id:'bukchon',en:'Bukchon Hanok Village',ko:'북촌 한옥마을',area:'Jongno',cat:'culture',emoji:'🏘️',p1:'#c68f70',p2:'#855f6c',lat:37.5825,lng:126.983,dur:60,indoor:false,price:'Free outdoor walking',hours:'Access restrictions may apply',station:'Anguk Station',book:false,short:'Traditional lanes; respect quiet hours',krshort:'방문시간 제한과 주민 배려 필요'},
+{id:'ddp',en:'Dongdaemun Design Plaza',ko:'동대문디자인플라자 DDP',area:'Dongdaemun',cat:'culture',emoji:'✨',p1:'#9cb7cd',p2:'#736b9b',lat:37.5665,lng:127.0093,dur:75,indoor:true,price:'Varies by exhibition',hours:'Varies by exhibition',station:'Dongdaemun History & Culture Park',book:true,short:'Architecture, exhibitions and design',krshort:'전시와 디자인을 만나는 공간'},
+{id:'museum',en:'National Museum of Korea',ko:'국립중앙박물관',area:'Yongsan',cat:'culture',emoji:'🏛️',p1:'#a7c6ce',p2:'#577e92',lat:37.5241,lng:126.9808,dur:110,indoor:true,price:'General admission typically free; verify',hours:'Check official opening',station:'Ichon Station',book:false,short:'Indoor culture, art and history',krshort:'실내 역사·문화 관람'},
+{id:'starfield',en:'Starfield Library',ko:'별마당도서관',area:'Gangnam',cat:'indoor',emoji:'📚',p1:'#dab891',p2:'#8d859b',lat:37.5118,lng:127.0591,dur:50,indoor:true,price:'Free entry; verify',hours:'Check on-site',station:'Samseong Station',book:false,short:'Big bookshelves inside COEX',krshort:'코엑스 내 대형 복합도서공간'},
+{id:'n-seoul-tower',en:'N Seoul Tower',ko:'N서울타워',area:'Namsan',cat:'culture',emoji:'🗼',p1:'#b0a6db',p2:'#6a79ac',lat:37.5512,lng:126.9882,dur:95,indoor:false,price:'Observatory ticket; verify',hours:'Check observatory hours',station:'Myeongdong / Namsan',book:true,short:'Panoramic city views',krshort:'서울 전망을 감상하는 명소'},
+{id:'hangang',en:'Yeouido Hangang Park',ko:'여의도 한강공원',area:'Yeouido',cat:'nature',emoji:'🌇',p1:'#91c2cf',p2:'#4e8196',lat:37.5287,lng:126.9323,dur:85,indoor:false,price:'Free',hours:'Outdoor park',station:'Yeouinaru Station',book:false,short:'Riverside views and sunset',krshort:'한강 노을과 피크닉'},
+{id:'seongsu-popup',en:'Seongsu Pop-up Zone (demo)',ko:'성수 팝업존 (시연용)',area:'Seongsu',cat:'shopping',emoji:'🛍️',p1:'#dc91a1',p2:'#a26da3',lat:37.5431,lng:127.0551,dur:50,indoor:true,price:'Event-dependent',hours:'Event-dependent',station:'Seongsu Station',book:true,short:'Pop-up hours must be checked per event',krshort:'팝업별 실제 운영정보 확인 필요'},
+{id:'ikseon',en:'Ikseon-dong Hanok Street',ko:'익선동 한옥거리',area:'Jongno',cat:'cafe',emoji:'🍵',p1:'#cfb69f',p2:'#9c8b74',lat:37.572,lng:126.991,dur:70,indoor:true,price:'Varies by venue',hours:'Varies by venue',station:'Jongno 3-ga Station',book:false,short:'Cafés in narrow hanok alleys',krshort:'한옥 골목 카페와 산책'},
+{id:'gwangjang',en:'Gwangjang Market',ko:'광장시장',area:'Jongno',cat:'food',emoji:'🥟',p1:'#eab76d',p2:'#ad7259',lat:37.57,lng:126.999,dur:60,indoor:true,price:'₩7,000~20,000',hours:'Varies by stall',station:'Jongno 5-ga Station',book:false,short:'Market snacks and local specialties',krshort:'시장 먹거리와 로컬 음식'},
+{id:'seongsu-vegan',en:'Seongsu Plant-based Bite (demo)',ko:'성수 비건 음식점 (시연용)',area:'Seongsu',cat:'food',emoji:'🥗',p1:'#a7c78e',p2:'#699b7d',lat:37.5457,lng:127.0521,dur:50,indoor:true,price:'₩12,000~20,000',hours:'11:00~20:00',station:'Seongsu Station',book:false,short:'Illustrative alternative food option',krshort:'실제 매장 정보가 아닌 시연용 대체 식당'},
+{id:'seongsu-bakery',en:'Seongsu Bakery Café (demo)',ko:'성수 베이커리 카페 (시연용)',area:'Seongsu',cat:'cafe',emoji:'🥐',p1:'#e5c08f',p2:'#bd8d70',lat:37.546,lng:127.0581,dur:45,indoor:true,price:'₩6,000~15,000',hours:'10:00~20:00',station:'Seongsu Station',book:false,short:'Illustrative low-wait alternative',krshort:'실제 매장 정보가 아닌 시연용 카페'},
+{id:'craft-museum',en:'Seoul Museum of Craft Art',ko:'서울공예박물관',area:'Jongno',cat:'indoor',emoji:'🎨',p1:'#c1bedc',p2:'#8e91bb',lat:37.5769,lng:126.9836,dur:75,indoor:true,price:'Check exhibition policy',hours:'Check official hours',station:'Anguk Station',book:false,short:'Indoor exhibitions and crafts',krshort:'실내 공예·예술 관람'},
+{id:'myeongdong',en:'Myeongdong Shopping Street',ko:'명동 쇼핑거리',area:'Myeongdong',cat:'shopping',emoji:'🛍️',p1:'#dea6b6',p2:'#ad78a0',lat:37.5636,lng:126.9859,dur:90,indoor:true,price:'Free to explore',hours:'Varies by shop',station:'Myeongdong Station',book:false,short:'Beauty stores and street snacks',krshort:'뷰티 쇼핑과 길거리 먹거리'}
+];
+const DOMESTIC_PLACES=[
+{id:'jeju-aewol',ko:'제주 애월 해안 카페거리',en:'Aewol Coastal Cafés',area:'Jeju West',region:'jeju',cat:'cafe',emoji:'☕',p1:'#e7bb99',p2:'#6aaac4',lat:33.4632,lng:126.3101,dur:75,indoor:true,book:false,krshort:'바다 보며 카페 투어 · 주말여행',short:'Sea-view cafés and relaxed coastal stops'},
+{id:'jeju-hyeopjae',ko:'협재해수욕장',en:'Hyeopjae Beach',area:'Jeju West',region:'jeju',cat:'nature',emoji:'🏖️',p1:'#8ad3dc',p2:'#4d8ebc',lat:33.3942,lng:126.2398,dur:70,indoor:false,book:false,krshort:'에메랄드빛 바다와 산책',short:'Beach walks with clear blue water'},
+{id:'jeju-osulloc',ko:'오설록 티 뮤지엄',en:'O’sulloc Tea Museum',area:'Jeju West',region:'jeju',cat:'culture',emoji:'🍵',p1:'#c1e5b9',p2:'#6e9b81',lat:33.3059,lng:126.2895,dur:65,indoor:true,book:false,krshort:'녹차와 실내 문화 체험',short:'Tea culture and indoor activities'},
+{id:'jeju-seongsan',ko:'성산일출봉',en:'Seongsan Ilchulbong',area:'Jeju East',region:'jeju',cat:'nature',emoji:'⛰️',p1:'#a5cdb1',p2:'#5e9cb0',lat:33.4589,lng:126.9425,dur:95,indoor:false,book:true,krshort:'제주 동쪽의 대표 자연 명소',short:'Iconic volcanic coastal landscape'},
+{id:'jeju-seopjikoji',ko:'섭지코지',en:'Seopjikoji',area:'Jeju East',region:'jeju',cat:'nature',emoji:'🌊',p1:'#9ccada',p2:'#6c9a99',lat:33.424,lng:126.9298,dur:65,indoor:false,book:false,krshort:'드라이브와 해안 산책',short:'Scenic seaside walking'},
+{id:'jeju-aquaplanet',ko:'아쿠아플라넷 제주',en:'Aqua Planet Jeju',area:'Jeju East',region:'jeju',cat:'indoor',emoji:'🐠',p1:'#88cae5',p2:'#527fbd',lat:33.4339,lng:126.9269,dur:110,indoor:true,book:true,krshort:'비 오는 날 실내 대안',short:'Indoor aquarium and family visit'},
+{id:'jeju-dongmun',ko:'제주 동문재래시장',en:'Dongmun Traditional Market',area:'Jeju City',region:'jeju',cat:'food',emoji:'🍊',p1:'#f0ca8b',p2:'#d18e78',lat:33.5128,lng:126.5281,dur:75,indoor:true,book:false,krshort:'제주 먹거리와 로컬 쇼핑',short:'Local market snacks and gifts'},
+{id:'jeju-aewol-food',ko:'애월 해산물 식당 (시연용)',en:'Aewol Seafood Spot (demo)',area:'Jeju West',region:'jeju',cat:'food',emoji:'🍲',p1:'#f5c39c',p2:'#d38d83',lat:33.4635,lng:126.313,dur:55,indoor:true,book:false,demo:true,krshort:'가상 매장 · 웨이팅 시연',short:'Fictional restaurant for queue demo'},
+{id:'jeju-aewol-bakery',ko:'애월 베이커리 (시연용)',en:'Aewol Bakery (demo)',area:'Jeju West',region:'jeju',cat:'cafe',emoji:'🥐',p1:'#e4d2b8',p2:'#bf9b83',lat:33.466,lng:126.3109,dur:45,indoor:true,book:false,demo:true,krshort:'가상 매장 · 가까운 대안',short:'Fictional low-wait alternative'},
+{id:'jeju-east-cafe',ko:'성산 해안 카페 (시연용)',en:'Seongsan Coastal Café (demo)',area:'Jeju East',region:'jeju',cat:'cafe',emoji:'🧋',p1:'#c5dfec',p2:'#91b0cb',lat:33.454,lng:126.937,dur:45,indoor:true,book:false,demo:true,krshort:'가상 매장 · 근처 휴식',short:'Fictional coffee break'},
+{id:'jeju-pop-up',ko:'제주 로컬 팝업 (시연용)',en:'Jeju Local Pop-up (demo)',area:'Jeju West',region:'jeju',cat:'shopping',emoji:'🛍️',p1:'#e4bbdc',p2:'#a892c5',lat:33.462,lng:126.308,dur:40,indoor:true,book:true,demo:true,krshort:'가상 팝업 · 운영 여부 미확인',short:'Fictional pop-up promotion'},
+{id:'busan-haeundae',ko:'해운대해수욕장',en:'Haeundae Beach',area:'Busan Haeundae',region:'busan',cat:'nature',emoji:'🏖️',p1:'#a3d2ea',p2:'#548fbf',lat:35.1587,lng:129.1604,dur:70,indoor:false,book:false,krshort:'부산 바다와 산책',short:'Classic Busan beach'},
+{id:'busan-gwangalli',ko:'광안리해수욕장',en:'Gwangalli Beach',area:'Busan Suyeong',region:'busan',cat:'nature',emoji:'🌉',p1:'#a7bfef',p2:'#6385ae',lat:35.1532,lng:129.1186,dur:70,indoor:false,book:false,krshort:'광안대교 야경과 산책',short:'Bridge views and a night walk'},
+{id:'busan-gamcheon',ko:'감천문화마을',en:'Gamcheon Culture Village',area:'Busan Saha',region:'busan',cat:'culture',emoji:'🎨',p1:'#f3bdac',p2:'#d594aa',lat:35.0974,lng:129.0105,dur:85,indoor:false,book:false,krshort:'골목길 예술과 포토스폿',short:'Hillside art village'},
+{id:'busan-museum',ko:'부산시립미술관',en:'Busan Museum of Art',area:'Busan Haeundae',region:'busan',cat:'indoor',emoji:'🖼️',p1:'#d2c6e9',p2:'#9cabd7',lat:35.1697,lng:129.1382,dur:85,indoor:true,book:false,krshort:'전시·실내 일정 대안',short:'Indoor gallery and exhibitions'},
+{id:'busan-centum',ko:'센텀시티',en:'Centum City',area:'Busan Haeundae',region:'busan',cat:'shopping',emoji:'🛍️',p1:'#e6c7ce',p2:'#b2b2cf',lat:35.1694,lng:129.1295,dur:75,indoor:true,book:false,krshort:'쇼핑·실내 일정',short:'Shopping and indoor choices'},
+{id:'busan-huinnyeoul',ko:'흰여울문화마을',en:'Huinnyeoul Culture Village',area:'Busan Yeongdo',region:'busan',cat:'culture',emoji:'🏘️',p1:'#b9dce3',p2:'#7ca9a8',lat:35.0789,lng:129.0451,dur:85,indoor:false,book:false,krshort:'해안 절벽길과 골목',short:'Seaside cliff village walk'},
+{id:'busan-market',ko:'부평깡통시장',en:'Bupyeong Kkangtong Market',area:'Busan Junggu',region:'busan',cat:'food',emoji:'🥟',p1:'#e6bc88',p2:'#bb856f',lat:35.1007,lng:129.0259,dur:65,indoor:true,book:false,krshort:'부산 로컬 간식·먹거리',short:'Street food and local snacks'},
+{id:'busan-food',ko:'해운대 맛집 (시연용)',en:'Haeundae Restaurant (demo)',area:'Busan Haeundae',region:'busan',cat:'food',emoji:'🍜',p1:'#e2af8c',p2:'#b37f78',lat:35.1602,lng:129.158,dur:55,indoor:true,book:false,demo:true,krshort:'가상 식당 · 웨이팅 시연',short:'Fictional restaurant queue'},
+{id:'busan-cafe',ko:'해운대 카페 (시연용)',en:'Haeundae Café (demo)',area:'Busan Haeundae',region:'busan',cat:'cafe',emoji:'☕',p1:'#dec9ae',p2:'#91b4d5',lat:35.16,lng:129.159,dur:50,indoor:true,book:false,demo:true,krshort:'가상 매장 · 주변 대안',short:'Fictional nearby café'},
+{id:'gangneung-anmok',ko:'안목해변 커피거리',en:'Anmok Coffee Street',area:'Gangneung Coast',region:'gangneung',cat:'cafe',emoji:'☕',p1:'#b7d5e8',p2:'#739fbf',lat:37.7737,lng:128.9475,dur:75,indoor:true,book:false,krshort:'바다와 커피 한 잔',short:'Coffee spots along the sea'},
+{id:'gangneung-gyeongpo',ko:'경포해변',en:'Gyeongpo Beach',area:'Gangneung Coast',region:'gangneung',cat:'nature',emoji:'🌅',p1:'#a0d2ed',p2:'#6ea1bc',lat:37.8054,lng:128.9098,dur:70,indoor:false,book:false,krshort:'경포 바다 산책',short:'Sea-view coastal stroll'},
+{id:'gangneung-arte',ko:'아르떼뮤지엄 강릉',en:'Arte Museum Gangneung',area:'Gangneung Gyeongpo',region:'gangneung',cat:'indoor',emoji:'✨',p1:'#b5bce6',p2:'#8f86be',lat:37.8058,lng:128.8993,dur:95,indoor:true,book:true,krshort:'비 오는 날 전시 체험',short:'Immersive digital indoor exhibition'},
+{id:'gangneung-ojukheon',ko:'오죽헌',en:'Ojukheon',area:'Gangneung City',region:'gangneung',cat:'culture',emoji:'🏯',p1:'#cfba97',p2:'#82988b',lat:37.7794,lng:128.8788,dur:75,indoor:false,book:true,krshort:'역사·문화 탐방',short:'Historic cultural site'},
+{id:'gangneung-market',ko:'강릉 중앙시장',en:'Gangneung Jungang Market',area:'Gangneung City',region:'gangneung',cat:'food',emoji:'🍡',p1:'#e8c18f',p2:'#ba9074',lat:37.7532,lng:128.8968,dur:70,indoor:true,book:false,krshort:'강릉 대표 먹거리',short:'Local food and market snacks'},
+{id:'gangneung-food',ko:'안목 해변 식당 (시연용)',en:'Anmok Restaurant (demo)',area:'Gangneung Coast',region:'gangneung',cat:'food',emoji:'🍲',p1:'#ddb5a5',p2:'#b77b75',lat:37.7726,lng:128.945,dur:55,indoor:true,book:false,demo:true,krshort:'가상 식당 · 웨이팅 시연',short:'Fictional restaurant for queue demo'},
+{id:'gangneung-cafe',ko:'안목 베이커리 (시연용)',en:'Anmok Bakery (demo)',area:'Gangneung Coast',region:'gangneung',cat:'cafe',emoji:'🥐',p1:'#e3d5ae',p2:'#9ea9c0',lat:37.774,lng:128.947,dur:45,indoor:true,book:false,demo:true,krshort:'가상 매장 · 주변 대안',short:'Fictional nearby bakery'},
+{id:'seoul-weekend-popup',ko:'성수 주말 팝업 (시연용)',en:'Seongsu Weekend Pop-up (demo)',area:'Seongsu',region:'seoul',cat:'shopping',emoji:'🧸',p1:'#f0b8d8',p2:'#9e97d6',lat:37.5439,lng:127.058,dur:55,indoor:true,book:true,demo:true,krshort:'팝업 날짜·재고 확인 필요 (시연)',short:'Fictional local weekend pop-up'},
+{id:'seoul-local-dining',ko:'성수 주말 맛집 (시연용)',en:'Seongsu Weekend Dining (demo)',area:'Seongsu',region:'seoul',cat:'food',emoji:'🍝',p1:'#efb598',p2:'#c38f9e',lat:37.544,lng:127.0529,dur:60,indoor:true,book:false,demo:true,krshort:'가상 매장 · 대기 변경 체험',short:'Fictional trendy local dining'}
+].map(p=>({...p,hours:p.demo?'운영 미확인 · 시연 데이터':'운영시간 확인 필요',price:'현장/공식 사이트 확인',station:'지도 앱에서 확인',market:'domestic'}));
+const BY_ID=Object.fromEntries([...PLACES,...DOMESTIC_PLACES].map(p=>[p.id,p]));
+// 방한 모드에서 서울+부산 일정을 위해 실제 부산 명소를 탐색 목록에 포함
+for(const p of DOMESTIC_PLACES.filter(x=>x.region==='busan'&&!x.demo))PLACES.push(p);
+
+const LOCAL_REGIONS={
+ jeju:{ko:'제주',en:'Jeju',emoji:'🍊',subtitleKo:'애월 카페 · 동쪽 자연 · 액티비티',subtitleEn:'Sea views, coastal cafés and activities',start:['jeju-aewol','jeju-hyeopjae','jeju-osulloc','jeju-seongsan','jeju-seopjikoji','jeju-aquaplanet','jeju-aewol-food'],plan:{1:['jeju-aewol','jeju-aewol-food','jeju-hyeopjae','jeju-osulloc'],2:['jeju-seongsan','jeju-seopjikoji','jeju-aquaplanet']},reel:'jeju-aewol',palace:'jeju-seongsan',food:'jeju-aewol-food',river:'jeju-hyeopjae',indoor:'jeju-aquaplanet',outdoor:'jeju-hyeopjae',backup:'jeju-osulloc',restaurant:'jeju-aewol-food',foodAlternatives:['jeju-aewol-bakery','jeju-aewol','jeju-dongmun'],alternative:['jeju-aquaplanet','jeju-osulloc','jeju-aewol-bakery']},
+ busan:{ko:'부산',en:'Busan',emoji:'🌊',subtitleKo:'해운대 · 광안리 · 로컬 맛집',subtitleEn:'Beaches, local food and culture',start:['busan-haeundae','busan-food','busan-museum','busan-gwangalli','busan-gamcheon','busan-market'],plan:{1:['busan-haeundae','busan-food','busan-museum','busan-gwangalli'],2:['busan-gamcheon','busan-huinnyeoul','busan-market']},reel:'busan-gwangalli',palace:'busan-gamcheon',food:'busan-food',river:'busan-haeundae',indoor:'busan-museum',outdoor:'busan-haeundae',backup:'busan-centum',restaurant:'busan-food',foodAlternatives:['busan-cafe','busan-market','busan-centum'],alternative:['busan-museum','busan-centum','busan-cafe']},
+ gangneung:{ko:'강릉',en:'Gangneung',emoji:'☕',subtitleKo:'안목 커피거리 · 경포 · 전시',subtitleEn:'Coffee streets, beaches and exhibitions',start:['gangneung-anmok','gangneung-food','gangneung-gyeongpo','gangneung-arte','gangneung-ojukheon','gangneung-market'],plan:{1:['gangneung-anmok','gangneung-food','gangneung-gyeongpo','gangneung-arte'],2:['gangneung-ojukheon','gangneung-market']},reel:'gangneung-anmok',palace:'gangneung-ojukheon',food:'gangneung-market',river:'gangneung-gyeongpo',indoor:'gangneung-arte',outdoor:'gangneung-gyeongpo',backup:'gangneung-market',restaurant:'gangneung-food',foodAlternatives:['gangneung-cafe','gangneung-market','gangneung-anmok'],alternative:['gangneung-arte','gangneung-market','gangneung-cafe']},
+ seoul:{ko:'서울',en:'Seoul',emoji:'🎨',subtitleKo:'성수 팝업 · 전시 · 주말 나들이',subtitleEn:'Seongsu pop-ups, exhibitions and weekend fun',ids:['seongsu-cafe','seoul-forest','seongsu-noodle','seongsu-popup','seoul-weekend-popup','seoul-local-dining','ddp','museum','ikseon','gwangjang','hangang','starfield'],start:['seongsu-cafe','seoul-forest','seoul-weekend-popup','seoul-local-dining','ddp','hangang'],plan:{1:['seongsu-cafe','seoul-weekend-popup','seoul-local-dining','seoul-forest'],2:['ddp','hangang','ikseon']},reel:'seoul-weekend-popup',palace:'ddp',food:'seoul-local-dining',river:'hangang',indoor:'ddp',outdoor:'seoul-forest',backup:'museum',restaurant:'seoul-local-dining',foodAlternatives:['seongsu-noodle','seongsu-cafe','gwangjang'],alternative:['ddp','museum','starfield']}
+};
+for(const k of ['jeju','busan','gangneung'])LOCAL_REGIONS[k].ids=DOMESTIC_PLACES.filter(p=>p.region===k).map(p=>p.id);
+
+const BASE_SCENARIOS={
+ rain:{emoji:'🌧️',en:'Heavy rain',ko:'폭우·날씨 변화',titleEn:'Rain changed your plans',titleKo:'비 때문에 일정을 바꿔야 해요',detailEn:'Your outdoor stop may be uncomfortable. Swap in an indoor place without moving your other reservations.',detailKo:'야외 활동이 어려워졌어요. 기존 예약을 유지하면서 실내 대안을 추천합니다.',target:'seoul-forest',choices:['ddp','museum','starfield'],stats:{ddp:62,museum:24,starfield:14},reasonEn:'Indoor places with easy access and broad traveler appeal ranked higher in the sample.',reasonKo:'실내 여부, 접근성, 대중 선호도를 반영한 시범 추천입니다.',label:'Demo weather alert'},
+ queue:{emoji:'⏳',en:'Long restaurant wait',ko:'식당 웨이팅',titleEn:'The lunch line is 70 minutes',titleKo:'점심 대기시간이 70분이에요',detailEn:'This is a simulated wait entered by the traveler, not a live restaurant queue feed. Choose an alternative nearby.',detailKo:'실시간 대기 API가 아닌 이용자 입력을 가정한 시연입니다. 근처 다른 식당을 선택할 수 있어요.',target:'seongsu-noodle',choices:['seongsu-vegan','seongsu-bakery','seongsu-cafe'],stats:{'seongsu-vegan':48,'seongsu-bakery':32,'seongsu-cafe':20},reasonEn:'Short travel distance and lower waiting expectations lifted these nearby alternatives.',reasonKo:'이동거리와 예상 체감 대기 부담을 기준으로 가까운 대안을 우선 추천합니다.',label:'User-reported demo wait'},
+ delay:{emoji:'🚇',en:'Transit delay',ko:'교통 지연',titleEn:'Your next connection may run late',titleKo:'다음 이동이 지연될 수 있어요',detailEn:'A sample transit delay may make your next stop tight. Compare routes in a map app or move the next stop.',detailKo:'가상의 교통 지연 상황입니다. 지도 앱에서 대체 경로를 확인하거나 일정을 늦출 수 있어요.',target:'seoul-forest',choices:['seongsu-cafe','seongsu-bakery'],stats:{'seongsu-cafe':57,'seongsu-bakery':43},reasonEn:'The sample prioritizes the stop that minimizes route changes.',reasonKo:'남은 동선을 가장 덜 흔드는 선택지를 우선 추천합니다.',label:'Simulated route delay'},
+ craving:{emoji:'🍕',en:'Change of mood',ko:'다른 메뉴·활동',titleEn:'Feel like doing something else?',titleKo:'다른 음식이나 활동이 당기나요?',detailEn:'No need to rebuild the entire day. Pick what you feel like and let Jay’s Trip adjust the nearby stop.',detailKo:'하루 일정을 전부 다시 만들 필요 없어요. 원하는 대안을 선택해 근처 일정을 조정하세요.',target:'seongsu-noodle',choices:['seongsu-vegan','gwangjang','seongsu-bakery'],stats:{gwangjang:41,'seongsu-bakery':34,'seongsu-vegan':25},reasonEn:'Travelers often favor a more distinctive food experience when they change their mood mid-trip.',reasonKo:'취향 변경 상황에서는 더 색다른 경험을 주는 선택지가 상위로 나타나도록 설계했습니다.',label:'Traveler-initiated'},
+ restroom:{emoji:'🚻',en:'Find a restroom',ko:'가까운 화장실',titleEn:'Need a restroom now?',titleKo:'지금 화장실이 필요하신가요?',detailEn:'Show a nearby candidate on an external map. Public restroom location and access are examples; always check on site.',detailKo:'외부 지도에서 주변 화장실 후보를 검색합니다. 위치·이용 가능 여부는 현장에서 확인해야 합니다.',target:'',choices:[],label:'Map search suggestion'},
+ smoking:{emoji:'🚬',en:'Find a smoking area',ko:'흡연구역 찾기',titleEn:'Looking for a designated smoking area?',titleKo:'가까운 흡연구역을 찾으시나요?',detailEn:'Search for a designated smoking area near a sample stop via a map app. These are search results, not verified operating locations.',detailKo:'오늘 일정 주변의 지정 흡연구역을 지도 앱에서 찾아봅니다. 실제 운영 여부는 확인된 정보가 아닙니다.',target:'',choices:[],label:'Search demo · not verified'},
+ closed:{emoji:'🚫',en:'Venue closed',ko:'임시 휴무',titleEn:'A planned stop may be closed',titleKo:'방문 예정 장소가 휴무일 수 있어요',detailEn:'A sample closure affects your itinerary. Replace the stop after checking the venue’s official announcement.',detailKo:'가상의 휴무로 일정에 차질이 생겼습니다. 공식 공지를 확인한 뒤 대체 장소를 선택하세요.',target:'gyeongbokgung',choices:['craft-museum','museum','ddp'],stats:{'craft-museum':46,museum:33,ddp:21},reasonEn:'The sample prefers culturally similar indoor stops so the mood of the day stays consistent.',reasonKo:'원래 일정의 분위기를 유지할 수 있는 실내 문화 공간을 우선 추천합니다.',label:'Simulated venue notice'}
+};
+const QUICK_ORDER=['restroom','queue','craving','rain','delay','closed','smoking'];
+
+const V9_CORE={
+ esim:{icon:'📶',ko:'eSIM·유심',en:'eSIM / SIM',subKo:'데이터 요금제와 설치 준비',subEn:'Data plans and setup',kind:'essential'},
+ hotel:{icon:'🏨',ko:'숙소 예약',en:'Hotels & stays',subKo:'체크인·취소조건·객실 비교',subEn:'Dates, rooms and cancellation',kind:'essential'},
+ airport:{icon:'🚆',ko:'공항 이동',en:'Airport transfer',subKo:'공항철도·버스·픽업',subEn:'Rail, bus and pickup',kind:'essential'},
+ activity:{icon:'🎟️',ko:'관광·체험',en:'Tours & tickets',subKo:'날짜·시간·인원 선택',subEn:'Date, time and tickets',kind:'essential'},
+ train:{icon:'🚄',ko:'KTX·도시간 교통',en:'KTX & intercity',subKo:'서울↔부산 등 교통편',subEn:'Intercity rail and buses',kind:'essential'},
+ luggage:{icon:'🧳',ko:'짐보관·배송',en:'Luggage services',subKo:'체크인 전후 편리하게',subEn:'Store and transfer bags',kind:'secondary'},
+ dining:{icon:'🍽️',ko:'식당 예약',en:'Restaurants',subKo:'식사 시간·예약 가능 여부',subEn:'Dining and reservations',kind:'secondary'},
+ beauty:{icon:'💆',ko:'뷰티·웰니스',en:'Beauty & wellness',subKo:'체험·관리 서비스 예약',subEn:'Appointments and services',kind:'secondary'},
+ show:{icon:'🎭',ko:'공연·전시',en:'Shows & exhibitions',subKo:'날짜·좌석·입장권',subEn:'Dates, seats and entry',kind:'secondary'},
+ rental:{icon:'🚗',ko:'렌터카·지역 교통',en:'Car hire & transport',subKo:'제주·지방 이동 수단',subEn:'Regional transport',kind:'secondary'},
+ insurance:{icon:'🛡️',ko:'여행자 보험',en:'Travel insurance',subKo:'공식 가입조건 확인',subEn:'Check coverage requirements',kind:'future'},
+ flight:{icon:'✈️',ko:'항공권',en:'Flights',subKo:'항공권 예약처 탐색',subEn:'Flight booking links',kind:'future'}
+};
+const V9_PROVIDERS={
+ esim:[{id:'airalo',name:'Airalo',url:'https://www.airalo.com/south-korea-esim',detailKo:'한국 eSIM 공식 상품 페이지',detailEn:'Official South Korea eSIM page'},{id:'kt',name:'KT',url:'https://www.kt.com/',detailKo:'통신사 공식 홈페이지 (상품 확인)',detailEn:'Official carrier website'}],
+ hotel:[{id:'booking',name:'Booking.com',url:'https://www.booking.com/',detailKo:'숙박 검색·예약은 외부에서 진행',detailEn:'Search and book on provider site'},{id:'agoda',name:'Agoda',url:'https://www.agoda.com/',detailKo:'실제 조건·가격은 예약처 확인',detailEn:'Check live prices externally'},{id:'tripcom',name:'Trip.com',url:'https://www.trip.com/',detailKo:'호텔 예약 사이트',detailEn:'Hotel booking website'}],
+ airport:[{id:'arex',name:'AREX 공항철도',url:'https://www.airportrailroad.com/',detailKo:'열차 이용·예약 공식 안내',detailEn:'Official Airport Railroad service'},{id:'klook',name:'Klook',url:'https://www.klook.com/',detailKo:'픽업 등 예약상품 탐색',detailEn:'Explore airport transfer offers'}],
+ activity:[{id:'klook',name:'Klook',url:'https://www.klook.com/',detailKo:'관광·체험·입장권 검색',detailEn:'Tours and ticket search'},{id:'tripcom',name:'Trip.com',url:'https://www.trip.com/',detailKo:'관광상품 탐색',detailEn:'Experiences and activities'},{id:'gyg',name:'GetYourGuide',url:'https://www.getyourguide.com/',detailKo:'체험·투어 검색',detailEn:'Tours and experiences'}],
+ train:[{id:'korail',name:'KORAIL 공식',url:'https://www.korail.com/global/eng/main',detailKo:'KTX 공식 예약 및 시간표',detailEn:'Official KTX train booking'},{id:'kobus',name:'KOBUS',url:'https://www.kobus.co.kr/',detailKo:'고속버스 공식 통합예매',detailEn:'Official intercity bus booking'}],
+ luggage:[{id:'klook',name:'Klook',url:'https://www.klook.com/',detailKo:'짐보관 상품 검색',detailEn:'Search luggage products'}],
+ dining:[{id:'catchtable',name:'CatchTable',url:'https://www.catchtable.net/',detailKo:'식당 예약 서비스',detailEn:'Dining reservation service'}],
+ beauty:[{id:'creatrip',name:'Creatrip',url:'https://creatrip.com/',detailKo:'방한 관광객 대상 체험·뷰티 탐색',detailEn:'Korea beauty and experiences'}],
+ show:[{id:'interpark',name:'NOL 티켓',url:'https://tickets.interpark.com/',detailKo:'공연 일정·좌석 확인',detailEn:'Show ticket search'},{id:'klook',name:'Klook',url:'https://www.klook.com/',detailKo:'공연·전시 관련 관광상품 확인',detailEn:'Show and exhibition listings'}],
+ rental:[{id:'lotterent',name:'롯데렌터카',url:'https://www.lotterentacar.net/',detailKo:'렌터카 공식 예약처',detailEn:'Official car rental site'}],
+ flight:[{id:'tripcom',name:'Trip.com',url:'https://www.trip.com/',detailKo:'항공권 외부 검색',detailEn:'Flights search'}]
+};
+const LOCAL_BENEFITS={stay:{emoji:'🛏️',ko:'숙박 예약처 찾아보기',en:'Explore places to stay',descKo:'호텔·숙박 예약 사이트로 이동해 실제 상품을 직접 확인합니다. 이 앱에는 제휴 수수료 추적이 없습니다.',descEn:'Open an external booking site. No affiliate attribution in this app.'},activity:{emoji:'🎟️',ko:'전시·체험 티켓 찾아보기',en:'Explore activities & tickets',descKo:'전시·체험을 검색해 볼 수 있습니다. 실시간 재고·가격과 결제는 외부 서비스에서 확인합니다.',descEn:'Search external tickets and activities. Inventory and checkout remain outside.'},coupon:{emoji:'🎁',ko:'로컬 브랜드 쿠폰 (시연)',en:'Local brand benefit (demo)',descKo:'예: 제휴 카페에서 사용할 수 있는 여행객 전용 혜택을 이 위치에 노출합니다. 실제 발급·사용할 수 있는 쿠폰이 아닙니다.',descEn:'A sample sponsored local offer. Not a redeemable coupon.'}};
+
+/* ---------- 2. 상태 & 저장 ---------- */
+const GKEY='jt_app_global_v1', PKEY='jt_app_profile_v1_';
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const LIVE_KEY='jt_live_places_v1';Object.assign(BY_ID,store.get(LIVE_KEY)||{});
+function saveLive(){const o={};Object.values(BY_ID).filter(p=>p.live).forEach(p=>o[p.id]=p);store.set(LIVE_KEY,o)}
+function addLive(c){const id='k'+c.kakaoId;if(!BY_ID[id]){const inside=['cafe','food','indoor','shopping'].includes(c.cat);BY_ID[id]={id,live:true,kakaoId:c.kakaoId,ko:c.name,en:c.name,area:c.area||'',address:c.address||'',phone:c.phone||'',placeUrl:c.placeUrl||'',cat:c.cat||'indoor',lat:c.lat,lng:c.lng,dur:inside?60:90,indoor:inside,price:'',hours:'',closed:'',menu:'',station:'',book:false,short:c.category||'',krshort:c.category||'',p1:'#cfc6b4',p2:'#8a8f86'};saveLive()}return id}
+let G=Object.assign({language:'ko',modeSelected:false,mode:'foreign',region:'jeju'},store.get(GKEY)||{});
+if(G.themeV!==2){G.theme='hanji';G.themeV=2}
+let S; // 현재 모드·지역 프로필
+let UI={modal:null,photoPreview:'',uploadFile:'',importLink:'',confirm:null};
+
+const iso=d=>{const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+const plusDays=(s,n)=>{const d=new Date((s||iso(new Date()))+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};
+const v9Defaults=()=>({start:plusDays(iso(new Date()),14),end:plusDays(iso(new Date()),20),party:2,cities:'seoul-busan',airport:'icn',arrivalTime:'15:30',bags:2,hotelArea:'Myeongdong',docChecked:false,section:'overview',records:[],events:[],states:{},drafts:{}});
+const starterClips=()=>[
+ {id:'demo-cafe',mode:'demo',preset:'reel',titleKo:'성수 카페 릴스',titleEn:'Seongsu café reel',sourceKo:'인스타그램 · 릴스',sourceEn:'Instagram · reel',emoji:'☕',color1:'#bcdcff',color2:'#6599d8',dateKo:'샘플',dateEn:'Sample',url:'',thumb:'',suggestedIds:['seongsu-cafe','seongsu-popup'],confirmedIds:['seongsu-cafe']},
+ {id:'demo-palace',mode:'demo',preset:'palace',titleKo:'경복궁 여행 사진',titleEn:'Palace travel photo',sourceKo:'SNS · 사진',sourceEn:'Social · photo',emoji:'🏯',color1:'#bfe7f4',color2:'#7aaac9',dateKo:'샘플',dateEn:'Sample',url:'',thumb:'',suggestedIds:['gyeongbokgung','bukchon'],confirmedIds:[]},
+ {id:'demo-food',mode:'demo',preset:'food',titleKo:'서울 맛집 투어 영상',titleEn:'Korean food tour video',sourceKo:'틱톡 · 영상',sourceEn:'TikTok · video',emoji:'🍜',color1:'#c7d4ff',color2:'#7c9bd6',dateKo:'샘플',dateEn:'Sample',url:'',thumb:'',suggestedIds:['seongsu-noodle','gwangjang'],confirmedIds:[]}];
+const localStarterClips=r=>{const c=LOCAL_REGIONS[r];return [
+ {id:'dom-'+r+'-reel',mode:'demo',preset:'reel',titleKo:c.ko+' 카페·팝업 릴스',titleEn:c.en+' cafés & pop-up reel',sourceKo:'인스타그램 · 릴스',sourceEn:'Instagram · reel',emoji:'☕',color1:'#b8dcfd',color2:'#75a6df',dateKo:'샘플',dateEn:'Sample',url:'',thumb:'',suggestedIds:[c.reel,c.backup],confirmedIds:[c.reel]},
+ {id:'dom-'+r+'-tour',mode:'demo',preset:'palace',titleKo:c.ko+' 여행 사진',titleEn:c.en+' trip photo',sourceKo:'SNS · 여행 사진',sourceEn:'Social · travel photo',emoji:'📷',color1:'#b7eadc',color2:'#7bb1c8',dateKo:'샘플',dateEn:'Sample',url:'',thumb:'',suggestedIds:[c.palace,c.outdoor],confirmedIds:[]},
+ {id:'dom-'+r+'-food',mode:'demo',preset:'food',titleKo:c.ko+' 로컬 맛집 영상',titleEn:c.en+' food video',sourceKo:'틱톡 · 영상',sourceEn:'TikTok · clip',emoji:'🍜',color1:'#f3d9ae',color2:'#d49a8e',dateKo:'샘플',dateEn:'Sample',url:'',thumb:'',suggestedIds:[c.food,c.restaurant],confirmedIds:[]}]};
+function newProfile(mode,region){
+ const base={tab:'discover',phase:'before',days:2,day:1,bookings:[],visited:[],scenario:null,scenarioChoice:null,importMode:'demo',importPreset:'reel',filter:'all',search:'',basketFilter:'all',basketSelected:[],basketDay:1,activeClipId:null,analysisChoices:[],
+  flags:{imported:false,planned:false,rescued:false,booked:false,visited:false,shared:false},v9:v9Defaults()};
+ if(mode!=='domestic')return {...base,saved:['seongsu-cafe','seoul-forest','seongsu-noodle','gyeongbokgung','bukchon','ddp'],itinerary:{1:['seongsu-cafe','seoul-forest','seongsu-noodle'],2:['gyeongbokgung','bukchon','ddp']},clips:starterClips(),
+  alerts:[{id:'hello',icon:'✨',titleEn:'Your Seoul plan is ready',titleKo:'서울 여행 일정이 준비됐어요',descEn:'Tap My Trip to adjust the sample route.',descKo:'내 여행에서 샘플 경로를 수정해 보세요.',date:'Today',read:false}]};
+ const c=LOCAL_REGIONS[region];
+ return {...base,saved:[...c.start],itinerary:JSON.parse(JSON.stringify(c.plan)),clips:localStarterClips(region),
+  alerts:[{id:'init-local',icon:'✨',titleKo:c.ko+' 여행 일정이 준비됐어요',titleEn:'Your '+c.en+' trip is ready',descKo:'여행 바구니와 지도·돌발상황 기능을 사용해 보세요.',descEn:'Try basket, routes and on-trip alternatives.',date:'Today',read:false}]};
+}
+const profileKey=()=>PKEY+(G.mode==='domestic'?'domestic_'+G.region:'foreign_seoul');
+function loadProfile(){const saved=store.get(profileKey());const fresh=newProfile(G.mode,G.region);S=saved&&Array.isArray(saved.saved)&&saved.itinerary?{...fresh,...saved,flags:{...fresh.flags,...(saved.flags||{})},v9:{...v9Defaults(),...(saved.v9||{})}}:fresh;S.scenario=null}
+function save(){store.set(GKEY,G);if(S)store.set(profileKey(),S)}
+
+/* ---------- 3. 헬퍼 ---------- */
+const $=s=>document.querySelector(s);
+const L=(en,ko)=>G.language==='ko'?ko:en;
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const h=esc;
+const pName=p=>!p?'':G.language==='ko'?p.ko:p.en;
+const pShort=p=>G.language==='ko'?p.krshort:p.short;
+const asCss=p=>`--p1:${p.p1};--p2:${p.p2}`;
+/* 장소 사진: 위키미디어 공용 (CC0 / CC BY / CC BY-SA). 640×480으로 크롭·리사이즈 */
+const PHOTO_CREDITS={"myeongdong":{"title":"Seoul-Myeongdong-03.jpg","page":"https://commons.wikimedia.org/wiki/File:Seoul-Myeongdong-03.jpg","artist":"by thelearnr","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},"jeju-dongmun":{"title":"Jeju dongmun market 1.JPG","page":"https://commons.wikimedia.org/wiki/File:Jeju_dongmun_market_1.JPG","artist":"thddbwnd","license":"CC BY 3.0","licenseUrl":"https://creativecommons.org/licenses/by/3.0"},"busan-centum":{"title":"Shinsegye Dept store Centum city.JPG","page":"https://commons.wikimedia.org/wiki/File:Shinsegye_Dept_store_Centum_city.JPG","artist":"Modamoda","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},"museum":{"title":"Front view of national museum of korea.jpg","page":"https://commons.wikimedia.org/wiki/File:Front_view_of_national_museum_of_korea.jpg","artist":"Jinah78","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},"busan-haeundae":{"title":"Haeundae Beach in Busan.jpg","page":"https://commons.wikimedia.org/wiki/File:Haeundae_Beach_in_Busan.jpg","artist":"StephNurnberg","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0"},"jeju-aquaplanet":{"title":"Hanwha Aquaplanet Jeju Island Entrance.JPG","page":"https://commons.wikimedia.org/wiki/File:Hanwha_Aquaplanet_Jeju_Island_Entrance.JPG","artist":"Camodr25","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},"jeju-seopjikoji":{"title":"Seopjikoji-ro, Seongsan-eup, Seogwipo-si, Jeju-do, South Korea - panoramio.jpg","page":"https://commons.wikimedia.org/wiki/File:Seopjikoji-ro,_Seongsan-eup,_Seogwipo-si,_Jeju-do,_South_Korea_-_panoramio.jpg","artist":"song songroov","license":"CC BY 3.0","licenseUrl":"https://creativecommons.org/licenses/by/3.0"},"jeju-hyeopjae":{"title":"Hyeopjae Beach Scenery.jpg","page":"https://commons.wikimedia.org/wiki/File:Hyeopjae_Beach_Scenery.jpg","artist":"Lcarrion88","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},"ikseon":{"title":"Ikseon-dong 익선동 October 1 2020 8.jpg","page":"https://commons.wikimedia.org/wiki/File:Ikseon-dong_%EC%9D%B5%EC%84%A0%EB%8F%99_October_1_2020_8.jpg","artist":"S h y numis","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},"busan-museum":{"title":"Autumn leaves outside the Busan Museum of Art.jpg","page":"https://commons.wikimedia.org/wiki/File:Autumn_leaves_outside_the_Busan_Museum_of_Art.jpg","artist":"Bubbahotepblues","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},"jeju-osulloc":{"title":"Osulloc Tea Museum & Fields, Jeju.jpg","page":"https://commons.wikimedia.org/wiki/File:Osulloc_Tea_Museum_%26_Fields,_Jeju.jpg","artist":"Matt Kieffer","license":"CC BY-SA 2.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/2.0"},"n-seoul-tower":{"title":"N Seoul Tower view 2.jpg","page":"https://commons.wikimedia.org/wiki/File:N_Seoul_Tower_view_2.jpg","artist":"kallerna","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},"hangang":{"title":"Yeouido Hangang Park from Mapo Bridge 1.jpg","page":"https://commons.wikimedia.org/wiki/File:Yeouido_Hangang_Park_from_Mapo_Bridge_1.jpg","artist":"kallerna","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},"seoul-forest":{"title":"Seoul Forest in May 2022 (1).jpg","page":"https://commons.wikimedia.org/wiki/File:Seoul_Forest_in_May_2022_(1).jpg","artist":"CHO woohyuck","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},"seongsu-cafe":{"title":"Cafe storefront in Seongsu-dong.jpg","page":"https://commons.wikimedia.org/wiki/File:Cafe_storefront_in_Seongsu-dong.jpg","artist":"CartoonChess","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},"busan-gamcheon":{"title":"Gamcheon Culture Village.jpg","page":"https://commons.wikimedia.org/wiki/File:Gamcheon_Culture_Village.jpg","artist":"Bernard Gagnon","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en"},"jeju-seongsan":{"title":"Seongsan Ilchulbong 03.jpg","page":"https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_03.jpg","artist":"Bernard Gagnon","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en"},"gyeongbokgung":{"title":"Gyeongbokgung(palace) Geunjeongjeon(hall).jpg","page":"https://commons.wikimedia.org/wiki/File:Gyeongbokgung(palace)_Geunjeongjeon(hall).jpg","artist":"Brady Bellini","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en"},"bukchon":{"title":"Bukchon-ro 11-gil street with hanok houses in Bukchon Hanok Village Seoul.jpg","page":"https://commons.wikimedia.org/wiki/File:Bukchon-ro_11-gil_street_with_hanok_houses_in_Bukchon_Hanok_Village_Seoul.jpg","artist":"Basile Morin","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},"jeju-aewol":{"title":"Aewol in Jeju.jpg","page":"https://commons.wikimedia.org/wiki/File:Aewol_in_Jeju.jpg","artist":"Jeong seolah","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en"},"busan-market":{"title":"Bupyeong Kkangtong Night Market.jpg","page":"https://commons.wikimedia.org/wiki/File:Bupyeong_Kkangtong_Night_Market.jpg","artist":"Christophe95","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},"gangneung-anmok":{"title":"Anmok Beach 20220430 002.jpg","page":"https://commons.wikimedia.org/wiki/File:Anmok_Beach_20220430_002.jpg","artist":"Mobius6","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},"gangneung-gyeongpo":{"title":"Gyeongpo Beach 20220502 025.jpg","page":"https://commons.wikimedia.org/wiki/File:Gyeongpo_Beach_20220502_025.jpg","artist":"Mobius6","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},"gangneung-ojukheon":{"title":"Ojukheon 20220501 022.jpg","page":"https://commons.wikimedia.org/wiki/File:Ojukheon_20220501_022.jpg","artist":"Mobius6","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},"gangneung-market":{"title":"Gangneung Jungang Market 20220430 001.jpg","page":"https://commons.wikimedia.org/wiki/File:Gangneung_Jungang_Market_20220430_001.jpg","artist":"Mobius6","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},"craft-museum":{"title":"Seoul Museum of Craft Art.jpg","page":"https://commons.wikimedia.org/wiki/File:Seoul_Museum_of_Craft_Art.jpg","artist":"*Youngjin","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},"starfield":{"title":"Starfield Library COEX 20240218.jpg","page":"https://commons.wikimedia.org/wiki/File:Starfield_Library_COEX_20240218.jpg","artist":"Sean Young (@assanges)","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0"},"busan-huinnyeoul":{"title":"Huinnyeoul culture village, Busan on October 25th, 2019.jpg","page":"https://commons.wikimedia.org/wiki/File:Huinnyeoul_culture_village,_Busan_on_October_25th,_2019.jpg","artist":"Choi2451","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en"},"busan-gwangalli":{"title":"Gwangan Bridge and Gwangalli Beach - Gwangalli2721.jpg","page":"https://commons.wikimedia.org/wiki/File:Gwangan_Bridge_and_Gwangalli_Beach_-_Gwangalli2721.jpg","artist":"lumoplank","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en"},"ddp":{"title":"Dongdaemun Design Plaza - DDP2376.jpg","page":"https://commons.wikimedia.org/wiki/File:Dongdaemun_Design_Plaza_-_DDP2376.jpg","artist":"lumoplank","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en"},"gwangjang":{"title":"Seoul, Jongno District, Gwangjang Market, Jeon.jpg","page":"https://commons.wikimedia.org/wiki/File:Seoul,_Jongno_District,_Gwangjang_Market,_Jeon.jpg","artist":"Dr. Thomas Liptak","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"}};
+const hasPhoto=id=>!!PHOTO_CREDITS[id];
+const photoSrc=id=>(window.__EMBED_PHOTOS&&window.__EMBED_PHOTOS[id])||('img/'+id+'.webp');
+const nfmt=n=>Math.round(n).toLocaleString('en-US');
+const clock=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+const toMin=t=>{const [a,b]=String(t||'').split(':').map(Number);return Number.isFinite(a)&&Number.isFinite(b)?a*60+b:0};
+const fmtDate=s=>s?h(String(s).replace(/-/g,'.')):'-';
+const dom=()=>G.mode==='domestic';
+const cfg=()=>LOCAL_REGIONS[G.region]||LOCAL_REGIONS.jeju;
+const regionLabel=()=>dom()?L(cfg().en,cfg().ko):L('Seoul','서울');
+const regionPlaces=()=>dom()?cfg().ids.map(id=>BY_ID[id]).filter(Boolean):PLACES;
+const allPlanned=()=>Object.values(S.itinerary).flat();
+const openUrl=(u,el)=>{if(el&&el.tagName==='A')return;window.open(u,'_blank','noopener,noreferrer')};
+const nearStop=()=>BY_ID[(S.itinerary[S.day]||[])[0]]||BY_ID[dom()?cfg().start[0]:'seoul-forest'];
+const restroomUrl=()=>{const p=nearStop();return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(dom()?p.ko+' 근처 공중화장실':`public restroom near ${p.en} Korea`)};
+const smokingUrl=pr=>{const q=`${nearStop().ko} 인근 지정 흡연구역`;return pr==='naver'?'https://map.naver.com/p/search/'+encodeURIComponent(q):'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)};
+const bookUrl=(pr,p)=>pr==='naver'?'https://map.naver.com/p/search/'+encodeURIComponent(p.ko+' 예약'):pr==='klook'?'https://www.klook.com/search/?query='+encodeURIComponent(p.en):'https://www.trip.com/travel-guide/?locale=en-US';
+const offerUrl=id=>{const c=cfg();return id==='stay'?'https://www.booking.com/searchresults.html?ss='+encodeURIComponent(c.en+', South Korea'):id==='activity'?'https://www.klook.com/search/?query='+encodeURIComponent(c.en):'https://map.naver.com/p/search/'+encodeURIComponent(c.ko+' 팝업스토어')};
+const EXT='target="_blank" rel="noopener noreferrer"';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2600)}
+
+/* ---------- 4. 돌발 상황 (모드별) ---------- */
+let SCENARIOS={};
+function buildScenarios(){
+ SCENARIOS=JSON.parse(JSON.stringify(BASE_SCENARIOS));if(!dom())return;
+ const c=cfg();
+ Object.assign(SCENARIOS.rain,{target:c.outdoor,choices:[...c.alternative],titleKo:c.ko+' 여행 중 비가 오기 시작했어요',titleEn:'It started raining in '+c.en,detailKo:'비가 와서 야외 여행이 어려워졌어요',detailEn:'The rain has changed your outdoor plan.',reasonKo:'실내 여부와 이동 거리를 고려한 가상 추천입니다.',reasonEn:'Sample alternatives based on indoor access and distance.'});
+ Object.assign(SCENARIOS.queue,{target:c.restaurant,choices:[...c.foodAlternatives],titleKo:'근처 식당 웨이팅이 너무 길어요',titleEn:'The wait nearby is too long',detailKo:'가상의 식당 대기 70분! 주변 카페·맛집으로 바꿔볼까요?',detailEn:'Demo queue: 70 minutes. Pick a nearby option.',reasonKo:'현재 일정 주변에 있는 후보를 우선 배치합니다.',reasonEn:'Prioritize alternatives near the current route.'});
+ Object.assign(SCENARIOS.delay,{target:c.outdoor,choices:[c.backup,c.indoor],titleKo:c.ko+' 이동 구간에 교통 정체가 생겼어요',titleEn:'Traffic on your '+c.en+' route',detailKo:'도로 정체를 가정한 시연입니다. 다음 코스를 조정해 보세요.',detailEn:'A simulated road delay affects the next stop.'});
+ Object.assign(SCENARIOS.craving,{target:c.restaurant,choices:[...c.foodAlternatives],titleKo:'지금 다른 곳에 가고 싶어요',titleEn:'Want to go somewhere else?',detailKo:'메뉴·기분이 바뀌었다면 주변 장소로 즉시 바꿔보세요.',detailEn:'Switch nearby stops when your mood changes.'});
+ Object.assign(SCENARIOS.closed,{target:c.palace,choices:[c.indoor,c.backup,c.outdoor],titleKo:'방문 예정 장소가 임시 휴무예요',titleEn:'A planned stop may be closed',detailKo:'방문 장소의 임시 휴무를 가정합니다. 가까운 대안을 선택하세요.',detailEn:'A fictional closure affects your plan.'});
+ for(const k of ['rain','queue','delay','craving','closed']){const s=SCENARIOS[k];s.choices=[...new Set(s.choices)].filter(Boolean);const w=s.choices.length===1?[100]:s.choices.length===2?[62,38]:[62,25,13];s.stats=Object.fromEntries(s.choices.map((id,i)=>[id,w[i]||0]));s.label='Demo scenario · not verified'}
+ SCENARIOS.restroom.detailKo=c.ko+'에서 가까운 공중화장실 후보를 지도 앱으로 검색합니다. 실제 개방 여부는 확인이 필요합니다.';
+ SCENARIOS.smoking.detailKo=c.ko+' 근처 지정 흡연구역을 검색합니다. 실제 지정·개방 여부를 확인하세요.';
+}
+const recPct=(k,id)=>SCENARIOS[k]?.stats?.[id]||0;
+function recSummary(k){const sc=SCENARIOS[k];if(!sc||!sc.stats)return '';const top=sc.choices.slice().sort((a,b)=>(sc.stats[b]||0)-(sc.stats[a]||0))[0];if(!top)return '';return L(`Top choice in simulated data: ${BY_ID[top]?.en||top} (${sc.stats[top]}%)`,`가상 이용자 선택 1순위: ${BY_ID[top]?.ko||top} (${sc.stats[top]}%)`)}
+
+/* ---------- 5. 일정 엔진 ---------- */
+function distKm(a,b){if(!a||!b)return 0;const r=x=>x*Math.PI/180;const dl=r(b.lat-a.lat),dn=r(b.lng-a.lng),s=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 6371*2*Math.atan2(Math.sqrt(s),Math.sqrt(1-s))}
+function eta(a,b){const d=distKm(a,b);return Math.max(6,Math.round((d<1.8?d/3.5*60:d/18*60+13)/5)*5)}
+const CONFIRMED=['self_confirmed','details_checked','installed','ready','used'];
+const v9=()=>{if(!S.v9)S.v9=v9Defaults();const q=S.v9;['records','events'].forEach(k=>{if(!Array.isArray(q[k]))q[k]=[]});if(!q.drafts)q.drafts={};if(!q.states)q.states={};return q};
+const dayIndex=s=>{const p=v9();if(!s||!p.start)return null;const d=(new Date(s+'T12:00:00')-new Date(p.start+'T12:00:00'))/864e5;return Number.isFinite(d)?Math.round(d)+1:null};
+function anchors(day){if(dom())return [];return v9().records.filter(r=>r.cat!=='esim'&&CONFIRMED.includes(r.status)&&dayIndex(r.date)===Number(day)).map(r=>({start:toMin(r.time),end:toMin(r.time)+Number(r.duration||60),r})).sort((a,b)=>a.start-b.start)}
+function daySchedule(day){
+ const an=anchors(day);let cur=600,prev=null;
+ return (S.itinerary[day]||[]).map(id=>{const p=BY_ID[id];if(!p)return null;const travel=prev?eta(prev,p):0;let start=cur+travel;const dur=p.dur||60;
+  if(an.length){let ch=true,g=0;while(ch&&g++<15){ch=false;for(const a of an){if(start<a.end&&start+dur>a.start){start=a.end+15;ch=true;break}}}}
+  cur=start+dur;prev=p;return {p,start,travel,end:cur}}).filter(Boolean);
+}
+function anchorWarning(day){const a=anchors(day);for(let i=1;i<a.length;i++)if(a[i].start<a[i-1].end)return L('Two user-entered bookings overlap. Check the times on the original provider.','예약 등록 시간끼리 겹칩니다. 실제 예약처에서 시간을 확인하세요.');if(a.length&&daySchedule(day).some(s=>s.end>21*60))return L('Some free stops moved past 21:00 due to fixed bookings. Check venue hours and reorder the route.','고정 예약 때문에 일부 방문 장소가 21시 이후로 밀립니다. 운영시간을 확인하고 동선을 수정하세요.');return ''}
+function sortedTour(list){let left=[...list],out=[];if(!left.length)return out;let cur=left.shift();out.push(cur);while(left.length){let i=0,best=Infinity;left.forEach((p,j)=>{const d=distKm(cur,p)+(p.cat==='food'&&out.at(-1).cat==='food'?2:0);if(d<best){best=d;i=j}});cur=left.splice(i,1)[0];out.push(cur)}return out}
+function generatePlan(){
+ if(dom()){const ok=S.saved.filter(x=>cfg().ids.includes(x));if(!ok.length){toast(L('Save places in this region first','이 지역의 장소부터 저장해주세요'));return}S.saved=ok}
+ const chosen=S.saved.map(id=>BY_ID[id]).filter(Boolean);if(!chosen.length){toast(L('Save a place first','먼저 장소를 저장하세요'));return}
+ const n=S.days,days=Array.from({length:n},()=>[]),grp={};chosen.forEach(p=>(grp[p.area]=grp[p.area]||[]).push(p));
+ Object.entries(grp).sort((a,b)=>b[1].length-a[1].length).forEach(([,m],i)=>days[i%n].push(...m));
+ S.itinerary=Object.fromEntries(days.map((a,j)=>[j+1,sortedTour(a).slice(0,6).map(p=>p.id)]));
+ S.day=1;S.flags.planned=true;S.phase='before';S.tab='trip';toast(L('Your route has been rebuilt ✨','새 일정이 생성됐어요 ✨'));render(true);
+}
+
+/* Lucide icons v0.460.0 (ISC License) */
+const ICONS={"refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","compass":"<path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\" /> <circle cx=\"12\" cy=\"12\" r=\"10\" />","shopping-basket":"<path d=\"m15 11-1 9\" /> <path d=\"m19 11-4-7\" /> <path d=\"M2 11h20\" /> <path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\" /> <path d=\"M4.5 15.5h15\" /> <path d=\"m5 11 4-7\" /> <path d=\"m9 11 1 9\" />","calendar-days":"<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" /> <path d=\"M8 14h.01\" /> <path d=\"M12 14h.01\" /> <path d=\"M16 14h.01\" /> <path d=\"M8 18h.01\" /> <path d=\"M12 18h.01\" /> <path d=\"M16 18h.01\" />","navigation":"<polygon points=\"3 11 22 2 13 21 11 13 3 11\" />","images":"<path d=\"M18 22H4a2 2 0 0 1-2-2V6\" /> <path d=\"m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18\" /> <circle cx=\"12\" cy=\"8\" r=\"2\" /> <rect width=\"16\" height=\"16\" x=\"6\" y=\"2\" rx=\"2\" />","bell":"<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\" /> <path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\" />","heart":"<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" />","chevron-right":"<path d=\"m9 18 6-6-6-6\" />","chevron-left":"<path d=\"m15 18-6-6 6-6\" />","chevron-down":"<path d=\"m6 9 6 6 6-6\" />","x":"<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />","plus":"<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />","minus":"<path d=\"M5 12h14\" />","share-2":"<circle cx=\"18\" cy=\"5\" r=\"3\" /> <circle cx=\"6\" cy=\"12\" r=\"3\" /> <circle cx=\"18\" cy=\"19\" r=\"3\" /> <line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\" /> <line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\" />","link":"<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\" /> <path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\" />","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />","sparkles":"<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />","arrow-up":"<path d=\"m5 12 7-7 7 7\" /> <path d=\"M12 19V5\" />","arrow-down":"<path d=\"M12 5v14\" /> <path d=\"m19 12-7 7-7-7\" />","trash-2":"<path d=\"M3 6h18\" /> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />","info":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" />","external-link":"<path d=\"M15 3h6v6\" /> <path d=\"M10 14 21 3\" /> <path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m9 12 2 2 4-4\" />","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />","languages":"<path d=\"m5 8 6 6\" /> <path d=\"m4 14 6-6 2-3\" /> <path d=\"M2 5h12\" /> <path d=\"M7 2h1\" /> <path d=\"m22 22-5-10-5 10\" /> <path d=\"M14 18h6\" />","camera":"<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <polyline points=\"12 6 12 12 16 14\" />","gift":"<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\" /> <path d=\"M12 8v13\" /> <path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\" /> <path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\" />","bed-double":"<path d=\"M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8\" /> <path d=\"M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4\" /> <path d=\"M12 4v6\" /> <path d=\"M2 18h20\" />","store":"<path d=\"m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7\" /> <path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\" /> <path d=\"M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4\" /> <path d=\"M2 7h20\" /> <path d=\"M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7\" />","ticket":"<path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\" /> <path d=\"M13 5v2\" /> <path d=\"M13 17v2\" /> <path d=\"M13 11v2\" />","cloud-rain":"<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M16 14v6\" /> <path d=\"M8 14v6\" /> <path d=\"M12 16v6\" />","hourglass":"<path d=\"M5 22h14\" /> <path d=\"M5 2h14\" /> <path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\" /> <path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\" />","train-front":"<path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\" /> <path d=\"m9 15-1-1\" /> <path d=\"m15 15 1-1\" /> <path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\" /> <path d=\"m8 19-2 3\" /> <path d=\"m16 19 2 3\" />","utensils-crossed":"<path d=\"m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8\" /> <path d=\"M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7\" /> <path d=\"m2.1 21.8 6.4-6.3\" /> <path d=\"m19 5-7 7\" />","ban":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m4.9 4.9 14.2 14.2\" />","cigarette":"<path d=\"M17 12H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h14\" /> <path d=\"M18 8c0-2.5-2-2.5-2-5\" /> <path d=\"M21 16a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /> <path d=\"M22 8c0-2.5-2-2.5-2-5\" /> <path d=\"M7 12v4\" />","toilet":"<path d=\"M7 12h13a1 1 0 0 1 1 1 5 5 0 0 1-5 5h-.598a.5.5 0 0 0-.424.765l1.544 2.47a.5.5 0 0 1-.424.765H5.402a.5.5 0 0 1-.424-.765L7 18\" /> <path d=\"M8 18a5 5 0 0 1-5-5V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8\" />","smartphone":"<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />","plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\" />","luggage":"<path d=\"M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2\" /> <path d=\"M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14\" /> <path d=\"M10 20h4\" /> <circle cx=\"16\" cy=\"20\" r=\"2\" /> <circle cx=\"8\" cy=\"20\" r=\"2\" />","drama":"<path d=\"M10 11h.01\" /> <path d=\"M14 6h.01\" /> <path d=\"M18 6h.01\" /> <path d=\"M6.5 13.1h.01\" /> <path d=\"M22 5c0 9-4 12-6 12s-6-3-6-12c0-2 2-3 6-3s6 1 6 3\" /> <path d=\"M17.4 9.9c-.8.8-2 .8-2.8 0\" /> <path d=\"M10.1 7.1C9 7.2 7.7 7.7 6 8.6c-3.5 2-4.7 3.9-3.7 5.6 4.5 7.8 9.5 8.4 11.2 7.4.9-.5 1.9-2.1 1.9-4.7\" /> <path d=\"M9.1 16.5c.3-1.1 1.4-1.7 2.4-1.4\" />","car":"<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\" /> <circle cx=\"7\" cy=\"17\" r=\"2\" /> <path d=\"M9 17h6\" /> <circle cx=\"17\" cy=\"17\" r=\"2\" />","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />","coffee":"<path d=\"M10 2v2\" /> <path d=\"M14 2v2\" /> <path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\" /> <path d=\"M6 2v2\" />","landmark":"<line x1=\"3\" x2=\"21\" y1=\"22\" y2=\"22\" /> <line x1=\"6\" x2=\"6\" y1=\"18\" y2=\"11\" /> <line x1=\"10\" x2=\"10\" y1=\"18\" y2=\"11\" /> <line x1=\"14\" x2=\"14\" y1=\"18\" y2=\"11\" /> <line x1=\"18\" x2=\"18\" y1=\"18\" y2=\"11\" /> <polygon points=\"12 2 20 7 4 7\" />","trees":"<path d=\"M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z\" /> <path d=\"M7 16v6\" /> <path d=\"M13 19v3\" /> <path d=\"M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5\" />","shopping-bag":"<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\" /> <path d=\"M3 6h18\" /> <path d=\"M16 10a4 4 0 0 1-8 0\" />","building-2":"<path d=\"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z\" /> <path d=\"M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2\" /> <path d=\"M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2\" /> <path d=\"M10 6h4\" /> <path d=\"M10 10h4\" /> <path d=\"M10 14h4\" /> <path d=\"M10 18h4\" />","list-checks":"<path d=\"m3 17 2 2 4-4\" /> <path d=\"m3 7 2 2 4-4\" /> <path d=\"M13 6h8\" /> <path d=\"M13 12h8\" /> <path d=\"M13 18h8\" />","circle-help":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\" /> <path d=\"M12 17h.01\" />","route":"<circle cx=\"6\" cy=\"19\" r=\"3\" /> <path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\" /> <circle cx=\"18\" cy=\"5\" r=\"3\" />","footprints":"<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\" /> <path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\" /> <path d=\"M16 17h4\" /> <path d=\"M4 13h4\" />","file-text":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" /> <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /> <path d=\"M10 9H8\" /> <path d=\"M16 13H8\" /> <path d=\"M16 17H8\" />","wand-sparkles":"<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\" /> <path d=\"m14 7 3 3\" /> <path d=\"M5 6v4\" /> <path d=\"M19 14v4\" /> <path d=\"M10 2v2\" /> <path d=\"M7 8H3\" /> <path d=\"M21 16h-4\" /> <path d=\"M11 3H9\" />","scan-search":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" /> <path d=\"m16 16-1.9-1.9\" />","arrow-right":"<path d=\"M5 12h14\" /> <path d=\"m12 5 7 7-7 7\" />","signal":"<path d=\"M2 20h.01\" /> <path d=\"M7 20v-4\" /> <path d=\"M12 20v-8\" /> <path d=\"M17 20V8\" /> <path d=\"M22 4v16\" />","plane-landing":"<path d=\"M2 22h20\" /> <path d=\"M3.77 10.77 2 9l2-4.5 1.1.55c.55.28.9.84.9 1.45s.35 1.17.9 1.45L8 8.5l3-6 1.05.53a2 2 0 0 1 1.09 1.52l.72 5.4a2 2 0 0 0 1.09 1.52l4.4 2.2c.42.22.78.55 1.01.96l.6 1.03c.49.88-.06 1.98-1.06 2.1l-1.18.15c-.47.06-.95-.02-1.37-.24L4.29 11.15a2 2 0 0 1-.52-.38Z\" />","flag":"<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\" /> <line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\" />"};
+
+/* ---------- 8. 예약·준비 센터 (v9) ---------- */
+const catLabel=k=>V9_CORE[k]?L(V9_CORE[k].en,V9_CORE[k].ko):h(k);
+const isDone=k=>v9().records.some(r=>r.cat===k&&CONFIRMED.includes(r.status));
+const requiredKeys=()=>v9().cities==='seoul-busan'?['esim','hotel','airport','activity','train']:['esim','hotel','airport','activity'];
+const totalChecks=()=>requiredKeys().length+1;
+const doneCount=()=>requiredKeys().filter(isDone).length+(v9().docChecked?1:0);
+const completion=()=>Math.round(doneCount()/totalChecks()*100);
+const statusText=s=>({not_started:L('Not prepared','준비 전'),clicked:L('Provider visited','예약처 방문'),planned:L('Need to book','예약 필요'),self_confirmed:L('Marked booked by me','이용자 예약 완료 표시'),details_checked:L('Details checked','예약정보 확인'),installed:L('Installed','설치 완료'),ready:L('Ready','사용 준비 완료'),used:L('Used','이용 완료'),cancelled:L('Cancelled','취소')})[s]||L('Not prepared','준비 전');
+function v9Event(action,cat,details=''){const q=v9();q.events.unshift({at:new Date().toISOString(),action,cat,details:String(details).slice(0,130)});q.events=q.events.slice(0,100);save()}
+function initialDraft(cat){const p=v9();return ({
+ esim:{device:'unsure',unlocked:'unsure',duration:'7',dataUse:'medium',plan:'balanced',provider:'airalo',kind:'esim'},
+ hotel:{city:'Seoul',checkin:p.start,checkout:plusDays(p.start,3),people:String(p.party),room:'double',cancel:'free',breakfast:'any',provider:'booking'},
+ airport:{airport:p.airport||'icn',date:p.start,arrival:p.arrivalTime||'15:30',bags:String(p.bags||2),destination:p.hotelArea||'Myeongdong',people:String(p.party),transfer:'arex',provider:'arex'},
+ activity:{placeId:'gyeongbokgung',date:plusDays(p.start,1),time:'14:00',people:String(p.party),plan:'guided',provider:'klook'},
+ train:{from:'Seoul',to:'Busan',date:plusDays(p.start,3),time:'10:00',people:String(p.party),transport:'ktx',seat:'standard',provider:'korail'}})[cat]||{}}
+function draft(cat){const q=v9();if(!q.drafts[cat])q.drafts[cat]=initialDraft(cat);return q.drafts[cat]}
+/* ---------- 6. 아이콘·사진 헬퍼 (Lucide, 이모지 없음) ---------- */
+const ico=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||ICONS['circle-help']}</svg>`;
+const CAT_ICON={cafe:'coffee',food:'utensils-crossed',culture:'landmark',nature:'trees',shopping:'shopping-bag',indoor:'building-2'};
+const SC_ICON={restroom:'toilet',queue:'hourglass',craving:'utensils-crossed',rain:'cloud-rain',delay:'train-front',closed:'ban',smoking:'cigarette'};
+const V9_ICON={esim:'smartphone',hotel:'bed-double',airport:'plane-landing',activity:'ticket',train:'train-front',luggage:'luggage',dining:'utensils-crossed',beauty:'sparkles',show:'drama',rental:'car',insurance:'shield-check',flight:'plane'};
+const OFFER_ICON={stay:'bed-double',activity:'ticket',coupon:'gift'};
+const alertIcon=a=>a.scenario?SC_ICON[a.scenario]:(a.icon==='✅'||a.icon==='check')?'circle-check':(a.icon==='🔒'||a.icon==='lock')?'lock':'sparkles';
+const img=(id,alt='')=>hasPhoto(id)?`<img src="${photoSrc(id)}" alt="${h(alt)}" loading="lazy" decoding="async" onerror="this.remove()"/>`:'';
+function liveInfo(p){const none=L('No info · check before visiting','정보 없음 · 방문 전 확인');const row=(t,v)=>`<dt>${t}</dt><dd>${v?h(v).replace(/\n/g,'<br>'):`<span class="muted">${none}</span>`}</dd>`;
+ return `<dl class="kv"><dt>${L('Address','주소')}</dt><dd>${h(p.address||p.area)}</dd>${row(L('Hours','운영'),p.hours)}${row(L('Closed','쉬는 날'),p.closed)}${p.menu?row(L('Signature','대표 메뉴'),p.menu):row(L('Price','요금'),p.price)}${row(L('Transit','교통'),p.station)}${p.phone?`<dt>${L('Phone','전화')}</dt><dd><a href="tel:${h(p.phone)}">${h(p.phone)}</a></dd>`:''}</dl>
+ <p class="note">${p.infoSrc?`${L('Source','출처')}: ${h(p.infoSrc)} · ${L('checked','확인')} ${h(p.checkedAt)}`:L('No official opening info found. Check the map page before you go.','공식 운영 정보를 찾지 못했어요. 방문 전 지도에서 확인하세요.')}</p>
+ <div class="btn-row">${p.placeUrl?`<a class="btn line small press" ${EXT} href="${h(p.placeUrl)}">${ico('external-link','sm')}${L('Kakao Map','카카오맵에서 보기')}</a>`:''}<button class="btn line small press" data-action="live-refresh" data-id="${h(p.id)}">${ico('refresh-cw','sm')}${L('Check again','다시 확인')}</button></div>`}
+const thumb=(p,cls='')=>`<div class="thumb ${cls}">${ico(CAT_ICON[p.cat]||'map-pin')}${img(p.id)}</div>`;
+function creditLine(id){const c=PHOTO_CREDITS[id];if(!c)return '';return `<p class="credit">${L('Photo','사진')} ${h(c.artist||'Unknown')} · <a href="${h(c.licenseUrl||c.page)}" ${EXT}>${h(c.license)}</a> · <a href="${h(c.page)}" ${EXT}>Wikimedia Commons</a></p>`}
+const clipTitle=c=>L(c.titleEn||'Saved content',c.titleKo||'저장한 콘텐츠');
+const clipSource=c=>L(c.sourceEn||'Shared content',c.sourceKo||'공유 콘텐츠');
+const clipPhoto=c=>{if(c.thumb)return `<img src="${h(c.thumb)}" alt=""/>`;if(c.mode!=='demo')return '';const id=[...(c.confirmedIds||[]),...(c.suggestedIds||[])].find(hasPhoto);return id?img(id):''};
+const dayChips=(act='day',cur=S.day)=>`<div class="chips">${Array.from({length:S.days},(_,i)=>`<button class="chip press ${cur===i+1?'on':''}" data-action="${act}" data-id="${i+1}">${L('Day ','')}${i+1}${L('','일차')}</button>`).join('')}</div>`;
+
+/* ---------- 6a. 디자인 테마 ---------- */
+const THEMES=[
+ {id:'hanji',ko:'한지 클래식',en:'Hanji',dKo:'기본 · 다크모드 자동',dEn:'Default · auto dark',c:['#F3EEE3','#2A251E','#2E5B4E']},
+ {id:'note',ko:'여행 노트',en:'Travel note',dKo:'주홍 · 다크모드 자동',dEn:'Vermilion · auto dark',c:['#F7F7F5','#151917','#D94F30']},
+ {id:'sea',ko:'제주 바다',en:'Jeju sea',dKo:'청록 · 둥근 버튼',dEn:'Teal · pill buttons',c:['#F1F7F8','#0E2A33','#0F8FA6']},
+ {id:'blossom',ko:'벚꽃 파스텔',en:'Blossom',dKo:'핑크 · 말랑한 카드',dEn:'Pink · soft cards',c:['#FFF6F7','#3A2230','#E8557F']},
+ {id:'mono',ko:'모노 옐로',en:'Mono yellow',dKo:'흑백 · 노란 포인트',dEn:'B&W · yellow pop',c:['#FFFFFF','#111111','#FFD21F']},
+ {id:'night',ko:'서울 나이트',en:'Seoul night',dKo:'항상 어둡게',dEn:'Always dark',c:['#0E1116','#EEF1F5','#8EA8FF']}];
+const DARK_BG={note:'#111312',hanji:'#1A1814'};
+function applyTheme(){const t=THEMES.find(x=>x.id===G.theme)||THEMES[0];if(t.id==='note')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t.id;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.content=(DARK_BG[t.id]&&m.media&&m.media.includes('dark'))?DARK_BG[t.id]:t.c[0]})}
+const themePicker=()=>`<div class="themes">${THEMES.map(t=>{const on=(G.theme||'hanji')===t.id;return `<button class="theme press ${on?'on':''}" data-action="theme-set" data-id="${t.id}" aria-pressed="${on}" style="background:${t.c[0]};color:${t.c[1]}"><span class="sw"><i style="background:${t.c[2]}"></i><i style="background:${t.c[1]}"></i></span><b>${L(t.en,t.ko)}</b><small>${L(t.dEn,t.dKo)}</small></button>`}).join('')}</div>`;
+
+/* ---------- 6b. 상단·하단 ---------- */
+function tripLabel(){if(dom())return cfg().ko&&L(cfg().en,cfg().ko);const q=v9();return q.cities==='seoul-busan'?L('Seoul + Busan','서울·부산'):q.cities==='jeju'?L('Seoul + Jeju','서울·제주'):L('Seoul','서울')}
+const phaseLabel=()=>S.phase==='before'?L('Planning','여행 전'):S.phase==='during'?L('On the trip','여행 중'):L('Back home','귀국 후');
+function renderTop(){
+ const lang=`<button class="lang press" data-action="language" aria-label="${L('Switch to Korean','영어로 보기')}">${G.language==='en'?'한국어':'EN'}</button>`;
+ if(!G.modeSelected){$('#top').innerHTML=`<div class="topbar"><div class="brand">Jay’s Trip</div>${lang}</div>`;return}
+ $('#top').innerHTML=`<div class="topbar"><div class="brand">Jay’s Trip</div><button class="switcher press" data-action="controls" aria-label="${L('Trip settings','여행 설정')}"><i class="dot"></i><span>${dom()?L('Domestic','국내'):L('Visitor','방한')} · ${tripLabel()} · ${phaseLabel()}</span>${ico('chevron-down','sm')}</button>${lang}</div>`;
+}
+function renderNav(){
+ const nav=$('#nav');if(!G.modeSelected){nav.style.display='none';return}nav.style.display='grid';
+ const tabs=[['discover','compass',L('Discover','발견')],['basket','shopping-basket',L('Basket','바구니')],['trip','calendar-days',L('My trip','내 여행')],['today',S.phase==='after'?'images':'navigation',S.phase==='after'?L('Memories','기록'):L('Today','오늘')],['inbox','bell',L('Alerts','알림')]];
+ const unread=S.alerts.some(a=>!a.read);
+ nav.innerHTML=tabs.map(([id,ic,n])=>{const on=S.tab===id||(id==='trip'&&S.tab==='booking');return `<button class="tab ${on?'on':''}" data-action="nav" data-id="${id}" aria-current="${on?'page':'false'}">${ico(ic)}<span>${n}</span>${id==='basket'&&S.clips.length?`<span class="badge">${S.clips.length}</span>`:''}${id==='inbox'&&unread?'<span class="dotn"></span>':''}</button>`}).join('');
+}
+
+/* ---------- 7. 화면 ---------- */
+function placeRow(p){const saved=S.saved.includes(p.id);return `<div class="row press" data-action="detail" data-id="${p.id}" role="button" tabindex="0">${thumb(p)}<div class="main"><p class="t">${h(pName(p))}</p><p class="s">${h(pShort(p))}</p><div class="tagline"><span>${h(p.area)}</span><span>·</span><span class="${p.indoor?'':'w'}">${p.indoor?L('Indoor','실내'):L('Outdoor','야외')}</span></div></div><button class="iconbtn save ${saved?'on':''}" data-action="save" data-id="${p.id}" aria-label="${saved?L('Remove from saved','저장 취소'):L('Save place','장소 저장')}" aria-pressed="${saved}">${ico('heart')}</button></div>`}
+function searchMatches(){const q=S.search.trim().toLowerCase();return regionPlaces().filter(p=>(S.filter==='all'||p.cat===S.filter)&&(!q||`${p.en} ${p.ko} ${p.area} ${p.short} ${p.krshort}`.toLowerCase().includes(q)))}
+function resultsHtml(){const m=searchMatches();return m.length?`<div class="rows">${m.slice(0,24).map(placeRow).join('')}</div>`:`<p class="note">${L('No matching places. Try another word or filter.','검색 결과가 없어요. 다른 단어나 필터로 찾아보세요.')}</p>`}
+function filterChips(shop){return `<div class="chips" role="tablist">${[['all',L('All','전체')],['cafe',L('Cafés','카페')],['food',L('Food','맛집')],['culture',L('Culture','문화')],['nature',L('Outdoors','야외')],['shopping',shop],['indoor',L('Indoor','실내')]].map(([id,n])=>`<button class="chip press ${S.filter===id?'on':''}" data-action="filter" data-id="${id}" role="tab" aria-selected="${S.filter===id}">${n}</button>`).join('')}</div>`}
+function importBlock(){return `<section class="import"><div class="btns"><button class="press" data-action="import-mode-open" data-id="link">${ico('link')}${L('Paste link','링크 붙여넣기')}</button><button class="press" data-action="import-mode-open" data-id="photo">${ico('camera')}${L('Screenshot','캡처 올리기')}</button><button class="press" data-action="import-open">${ico('images')}${L('Samples','샘플 고르기')}</button></div></section>`}
+function postRail(items){return `<div class="rail">${items.map(z=>`<button class="post press" data-action="import-preset" data-id="${z.id}">${img(z.photo)}<span class="src">${z.src}</span><span class="cap"><b>${z.title}</b><small>${z.tag}</small></span></button>`).join('')}</div>`}
+function planRows(){
+ const rows=[`<button class="row press" data-action="go-basket">${ico('shopping-basket')}<div class="main"><p class="t">${L('Travel basket','여행 바구니')}</p><p class="s">${L(`${S.clips.length} saved · ${S.clips.filter(c=>!c.confirmedIds?.length).length} to identify`,`${S.clips.length}개 담김 · 장소 확인 대기 ${S.clips.filter(c=>!c.confirmedIds?.length).length}개`)}</p></div><span class="trail">${ico('chevron-right','sm')}</span></button>`];
+ if(!dom())rows.push(`<button class="row press" data-action="v9-center" data-id="overview">${ico('list-checks')}<div class="main"><p class="t">${L('Trip essentials','여행 준비·예약')} <span class="tab-num" style="color:var(--ink3);font-weight:500">${doneCount()}/${totalChecks()}</span></p><div class="bar" style="margin-top:8px"><div style="width:${completion()}%"></div></div></div><span class="trail">${ico('chevron-right','sm')}</span></button>`);
+ return `<div class="group">${rows.join('')}</div>`;
+}
+function renderDiscover(){
+ if(dom()){const c=cfg();
+  return `<div class="page"><h1 class="h-display">${L('Spotted it on social?<br>Go this weekend.','SNS에서 본 그곳,<br>이번 주말에 가요')}</h1><p class="lede">${L('Save a post, we find the place, you plan the day.','게시물을 담으면 장소를 찾아 하루 동선으로 만들어 드려요.')}</p>${importBlock()}
+  <div class="sec"><div class="sec-h"><h2>${L('Where to','지역')}</h2></div><div class="chips">${Object.entries(LOCAL_REGIONS).map(([k,r])=>`<button class="chip press ${G.region===k?'on':''}" data-action="region-switch" data-id="${k}">${L(r.en,r.ko)}</button>`).join('')}</div><p class="meta-line" style="margin-top:8px">${L(c.subtitleEn,c.subtitleKo)}</p></div>
+  <div class="sec">${planRows()}</div>
+  <div class="sec"><div class="sec-h"><h2>${L('From social','SNS에서 저장한 글')}</h2><button class="tlink" data-action="import-open">${L('More','더 보기')}${ico('chevron-right','sm')}</button></div>${postRail([{id:'reel',photo:c.reel,src:'Reels',title:L('Cafés & pop-ups','카페·팝업 릴스'),tag:L(c.en,c.ko)},{id:'palace',photo:c.palace,src:L('Photo','사진'),title:L('Weekend photo','주말여행 사진'),tag:L(c.en,c.ko)},{id:'food',photo:c.food,src:'TikTok',title:L('Local food','로컬 맛집 영상'),tag:L(c.en,c.ko)}])}</div>
+  <div class="sec"><div class="sec-h"><h2>${L('Places in ','')}${L(c.en,c.ko)}${L('',' 둘러보기')}</h2><span class="meta">${regionPlaces().length}${L(' places','곳')}</span></div><label class="search">${ico('search')}<input id="placeSearch" aria-label="${L('Search places','장소 검색')}" placeholder="${L('Cafés, beaches, markets','카페, 해변, 시장')}" value="${h(S.search)}" autocomplete="off"/></label>${filterChips(L('Pop-ups','팝업·쇼핑'))}<div id="placeResults">${resultsHtml()}</div></div>
+  <div class="sec"><div class="sec-h"><h2>${L('Stays & tickets','숙소·티켓')}</h2></div><div class="group">${['stay','activity','coupon'].map(k=>`<button class="row press" data-action="local-offer" data-id="${k}">${ico(OFFER_ICON[k])}<div class="main"><p class="t">${L(LOCAL_BENEFITS[k].en,LOCAL_BENEFITS[k].ko)}</p><p class="s">${k==='coupon'?L('Concept only, not redeemable','콘셉트 예시 · 실제 쿠폰 아님'):L('Opens the provider site','외부 예약처로 연결')}</p></div><span class="trail">${ico('chevron-right','sm')}</span></button>`).join('')}</div></div>
+  <p class="foot">${L('Hours, prices and pop-up dates are samples. Check before you go.','영업시간·가격·팝업 일정은 예시입니다. 방문 전 확인하세요.')}</p></div>`}
+ return `<div class="page"><h1 class="h-display">${L('Saw it on social?<br>Make it a stop.','SNS에서 본 그곳,<br>일정으로 만들어요')}</h1><p class="lede">${L('Paste a link or a screenshot. We suggest the place, you confirm.','링크나 캡처를 넣으면 장소 후보를 찾아 드려요. 맞는 곳만 고르세요.')}</p>${importBlock()}
+ <div class="sec">${planRows()}</div>
+ <div class="sec"><div class="sec-h"><h2>${L('From social','SNS에서 저장한 글')}</h2><button class="tlink" data-action="import-open">${L('More','더 보기')}${ico('chevron-right','sm')}</button></div>${postRail([{id:'reel',photo:'seongsu-cafe',src:'Reels',title:L('Seongsu café reel','성수 카페 릴스'),tag:'Seongsu'},{id:'palace',photo:'gyeongbokgung',src:L('Photo','사진'),title:L('Palace photo','경복궁 사진'),tag:'Jongno'},{id:'food',photo:'gwangjang',src:'TikTok',title:L('Market food tour','시장 먹거리 영상'),tag:'Jongno'}])}</div>
+ <div class="sec"><div class="sec-h"><h2>${L('Explore Seoul','서울 둘러보기')}</h2><span class="meta">${PLACES.length}${L(' places','곳')}</span></div><label class="search">${ico('search')}<input id="placeSearch" aria-label="${L('Search places','장소 검색')}" placeholder="${L('Spots, food, neighborhoods','장소, 맛집, 동네')}" value="${h(S.search)}" autocomplete="off"/></label>${filterChips(L('Shopping','쇼핑'))}<div id="placeResults">${resultsHtml()}</div></div>
+ <p class="foot">${L('Hours, prices and AI matches are samples. Check before you go.','영업시간·가격·AI 후보는 예시입니다. 방문 전 확인하세요.')}</p></div>`;
+}
+
+function renderBasket(){
+ const conf=S.clips.filter(c=>c.confirmedIds?.length).length,pend=S.clips.length-conf;
+ const shown=S.clips.filter(c=>S.basketFilter==='all'||(S.basketFilter==='confirmed'&&c.confirmedIds?.length)||(S.basketFilter==='pending'&&!c.confirmedIds?.length));
+ const n=S.basketSelected.length;
+ return `<div class="page"><h1 class="h-display">${L('Basket','바구니')}</h1><p class="lede">${L('Keep the original post. Confirm the place. Move only what you want into the trip.','원본은 그대로 보관하고, 장소를 확인한 것만 골라 일정에 담아요.')}</p>
+ <div class="seg" role="tablist">${[['all',L('All','전체'),S.clips.length],['confirmed',L('Confirmed','확인됨'),conf],['pending',L('To check','확인 필요'),pend]].map(([k,t,c])=>`<button class="${S.basketFilter===k?'on':''}" data-action="basket-filter" data-id="${k}" role="tab" aria-selected="${S.basketFilter===k}">${t} <span class="tab-num">${c}</span></button>`).join('')}</div>
+ <div class="toolbar"><button class="btn line small press" data-action="import-open">${ico('plus','sm')}${L('Add post','글 담기')}</button><span style="flex:1"></span>${conf?`<button class="tlink" data-action="basket-select-all">${L('Select confirmed','확인된 것 모두 선택')}</button>`:''}</div>
+ ${shown.length?`<div class="clips">${shown.map(c=>{const sel=S.basketSelected.includes(c.id),ok=!!c.confirmedIds?.length;return `<div class="clip"><button class="media press" data-action="basket-view" data-id="${h(c.id)}" aria-label="${h(clipTitle(c))}">${ico(c.mode==='link'?'link':'image','lg')}${clipPhoto(c)}<span class="src">${h(clipSource(c))}</span></button><button class="sel ${sel?'on':''}" data-action="basket-select" data-id="${h(c.id)}" aria-label="${L('Select','선택')}" aria-pressed="${sel}"><span>${sel?ico('check','sm'):''}</span></button><p class="t">${h(clipTitle(c))}</p><span class="st ${ok?'ok':''}">${ok?c.confirmedIds.map(id=>h(pName(BY_ID[id]))).join(', '):L('Place not identified','장소 확인 필요')}</span>${ok?'':`<div class="act"><button class="tlink" data-action="basket-analyze" data-id="${h(c.id)}">${ico('scan-search','sm')} ${L('Find place','장소 찾기')}</button></div>`}</div>`}).join('')}</div>`
+ :`<div style="text-align:center;padding:48px 0">${ico('shopping-basket','lg')}<p class="lede" style="margin:12px 0">${L('Nothing here yet.','아직 담긴 글이 없어요.')}</p><button class="btn primary press" data-action="import-open">${L('Add a post','글 담기')}</button></div>`}
+ ${n?`<div class="sticky"><div class="top-l"><span><b class="tab-num">${n}</b>${L(' selected',' 개 선택')}</span><button class="tlink" data-action="basket-clear">${L('Clear','해제')}</button></div>${dayChips('basket-day',S.basketDay)}<button class="btn primary block press" style="margin-top:8px" data-action="basket-to-day">${L(`Add to day ${S.basketDay}`,`${S.basketDay}일차 일정에 담기`)}</button></div>`:`<p class="foot">${L('Screenshots and links stay on this device.','캡처와 링크는 이 기기에만 저장됩니다.')}</p>`}</div>`;
+}
+
+function tripTitle(){if(dom()){const c=cfg();return {t:L(c.en+' trip',c.ko+' 여행')}}const q=v9();return {t:q.cities==='seoul-busan'?L('Seoul + Busan trip','서울·부산 여행'):q.cities==='jeju'?L('Seoul + Jeju trip','서울·제주 여행'):L('Seoul trip','서울 여행')}}
+function anchorStrip(day){const an=anchors(day);if(!an.length)return '';const err=anchorWarning(day);return `<div class="sec" style="margin-top:20px"><div class="sec-h"><h2>${L('Booked times','예약된 시간')}</h2><span class="meta">${an.length}${L('','건')}</span></div>${an.map(a=>`<div class="anchor">${ico(V9_ICON[a.r.cat]||'ticket')}<div class="main"><b>${clock(a.start)}</b> ${h(a.r.title)}<small>${L(`${a.r.duration} min kept free · entered by you`,`${a.r.duration}분 비워 둠 · 직접 입력한 예약`)}</small></div>${ico('lock','sm')}</div>`).join('')}${err?`<p class="warn">${err}</p>`:''}</div>`}
+function renderTrip(){
+ const ids=S.saved.map(id=>BY_ID[id]).filter(Boolean),sch=daySchedule(S.day);
+ const mins=sch.length?sch.at(-1).end-600:0,travel=sch.reduce((a,x)=>a+x.travel,0);
+ const seg=dom()?'':`<div class="seg"><button class="on" data-action="nav" data-id="trip">${L('Itinerary','일정')}</button><button data-action="v9-center" data-id="overview">${L('Essentials','준비·예약')}</button><button data-action="v9-center" data-id="records">${L('Bookings','내 예약')} <span class="tab-num">${v9().records.length}</span></button></div>`;
+ return `<div class="page"><h1 class="h-display">${tripTitle().t}</h1>
+ <div class="summary"><p>${S.days}${L(' days',' 일')} · ${L(`${ids.length} saved`,`저장 ${ids.length}곳`)} · ${L(`${allPlanned().length} planned`,`일정 ${allPlanned().length}곳`)}${dom()?` · <button class="tlink" style="min-height:0" data-action="region-list">${L('Change','지역 변경')}</button>`:''}</p><button class="iconbtn press" data-action="share" aria-label="${L('Share itinerary','일정 공유')}">${ico('share-2')}</button><button class="iconbtn press" data-action="set-phase" data-id="after" aria-label="${L('Memories','여행 기록')}">${ico('images')}</button></div>
+ ${seg}${anchorStrip(S.day)}
+ <div class="toolbar" style="margin-top:8px"><div class="stepper"><button class="iconbtn press" data-action="days-minus" aria-label="${L('Fewer days','하루 줄이기')}">${ico('minus','sm')}</button><b class="tab-num">${S.days}${L('d','일')}</b><button class="iconbtn press" data-action="days-plus" aria-label="${L('More days','하루 늘리기')}">${ico('plus','sm')}</button></div><button class="btn primary press" style="flex:1" data-action="generate">${ico('route')}${L('Rebuild route','저장한 곳으로 동선 짜기')}</button></div>
+ <div class="sec" style="margin-top:24px"><div class="sec-h"><h2>${L('Day ','')}${S.day}${L('',' 일차')}</h2><button class="tlink" data-action="how-route">${L('How it’s planned','계산 방식')}</button></div>${dayChips()}
+ ${sch.length?`<p class="meta-line tab-num" style="margin:8px 0 16px">${L(`${sch.length} stops · about ${Math.round(mins/6)/10} h · ${travel} min moving`,`${sch.length}곳 · 약 ${Math.round(mins/6)/10}시간 · 이동 ${travel}분`)}</p>
+ <div class="tl">${sch.map((s,i)=>`<div class="tl-item"><div class="tl-time">${clock(s.start)}</div><div class="tl-rail"><i></i></div><div class="tl-body"><h3>${h(pName(s.p))}</h3><p>${h(s.p.area)} · ${s.p.dur}${L(' min',' 분')}${s.p.indoor?'':' · '+L('outdoor','야외')}</p>${i===0&&hasPhoto(s.p.id)?`<div class="tl-photo">${img(s.p.id)}</div>`:''}<div class="tl-acts"><button class="iconbtn press" data-action="map" data-id="${s.p.id}" aria-label="${L('Directions','길찾기')}">${ico('navigation','sm')}</button><button class="iconbtn press" data-action="detail" data-id="${s.p.id}" aria-label="${L('Details','정보')}">${ico('info','sm')}</button>${s.p.book?`<button class="iconbtn press" data-action="book-open" data-id="${s.p.id}" aria-label="${L('Book','예약')}">${ico('ticket','sm')}</button>`:''}<button class="iconbtn press" data-action="stop-up" data-index="${i}" ${i===0?'disabled':''} aria-label="${L('Move up','위로')}">${ico('arrow-up','sm')}</button><button class="iconbtn press" data-action="stop-down" data-index="${i}" ${i===sch.length-1?'disabled':''} aria-label="${L('Move down','아래로')}">${ico('arrow-down','sm')}</button><button class="iconbtn press" data-action="stop-remove" data-index="${i}" aria-label="${L('Remove','삭제')}">${ico('trash-2','sm')}</button></div></div></div>${i<sch.length-1?`<div class="tl-item"><div></div><div class="tl-rail"></div><div class="tl-gap">${ico('footprints','sm')} ${L(`about ${sch[i+1].travel} min to next`,`다음 장소까지 약 ${sch[i+1].travel}분`)}</div></div>`:''}`).join('')}</div>`
+ :`<div style="padding:32px 0;text-align:center">${ico('route','lg')}<p class="lede" style="margin:12px 0">${L('Nothing planned for this day.','이 날은 아직 일정이 없어요.')}</p><button class="btn line press" data-action="go-basket">${L('Pick from basket','바구니에서 고르기')}</button></div>`}</div>
+ <div class="sec"><div class="sec-h"><h2>${L('Saved places','저장한 장소')}</h2><span class="meta">${ids.length}</span></div>${ids.length?`<div class="rows">${ids.map(placeRow).join('')}</div>`:`<p class="note">${L('Nothing saved yet.','저장한 장소가 없어요.')}</p>`}<button class="tlink" data-action="nav" data-id="discover">${ico('plus','sm')} ${L('Find more places','장소 더 찾기')}</button></div>
+ <p class="foot">${L('Travel times are straight-line estimates, not live routes. Check a map app and opening hours.','이동시간은 직선거리 추정치입니다. 지도 앱과 운영시간을 꼭 확인하세요.')}</p></div>`;
+}
+
+function renderToday(){
+ if(S.phase==='after')return renderAfter();
+ const sch=daySchedule(S.day),sc=S.scenario?SCENARIOS[S.scenario]:null;
+ const next=sch.find(s=>!S.visited.includes(s.p.id));
+ return `<div class="page"><h1 class="h-display">${L('Today','오늘')}</h1>${anchorStrip(S.day)}
+ ${next?`<div class="next">${hasPhoto(next.p.id)?img(next.p.id):`<div class="ph">${ico(CAT_ICON[next.p.cat],'lg')}</div>`}<div class="cap"><small class="tab-num">${L('Next','다음')} · ${clock(next.start)}</small><h2>${h(pName(next.p))}</h2></div></div><div class="btn-row" style="margin-top:12px"><button class="btn primary press" data-action="map" data-id="${next.p.id}">${ico('navigation')}${L('Directions','길찾기')}</button><button class="btn secondary press" data-action="mark-visit" data-id="${next.p.id}">${ico('check')}${L('Visited','방문 완료')}</button></div>`
+ :`<div style="padding:24px 0">${sch.length?`<p class="lede">${L('Every stop today is checked off.','오늘 일정을 모두 다녀왔어요.')}</p><button class="btn primary press" data-action="set-phase" data-id="after">${L('See memories','기록 보기')}</button>`:`<p class="lede">${L('No route for today yet.','오늘 일정이 아직 없어요.')}</p><button class="btn line press" data-action="nav" data-id="trip">${L('Plan the day','일정 만들기')}</button>`}</div>`}
+ ${sc?`<div class="alertline">${ico(SC_ICON[S.scenario])}<div style="flex:1"><b>${h(L(sc.titleEn,sc.titleKo))}</b><p>${h(L(sc.detailEn,sc.detailKo))}</p><button class="tlink" data-action="scenario-review">${L('See alternatives','대안 보기')}${ico('chevron-right','sm')}</button></div></div>`:''}
+ <div class="sec"><div class="sec-h"><h2>${L('Something changed?','계획이 틀어졌나요?')}</h2></div><div class="quick">${[['rain',L('Rain','비')],['queue',L('Long wait','웨이팅')],['closed',L('Closed','휴무')],['delay',L('Delay','교통 지연')],['craving',L('New idea','다른 곳')],['restroom',L('Restroom','화장실')],['smoking',L('Smoking','흡연구역')],['share',L('Share','공유')]].map(([id,n])=>id==='share'?`<button class="press" data-action="share">${ico('share-2')}${n}</button>`:`<button class="press ${S.scenario===id?'on':''}" data-action="scenario" data-id="${id}" data-q="${id}">${ico(SC_ICON[id])}${n}</button>`).join('')}</div></div>
+ <div class="sec"><div class="sec-h"><h2>${L('Day ','')}${S.day}${L('',' 일차')}</h2><button class="tlink" data-action="nav" data-id="trip">${L('Edit','수정')}</button></div>${dayChips()}
+ ${sch.length?`<div class="rows">${sch.map(s=>{const v=S.visited.includes(s.p.id);return `<div class="row" style="opacity:${v?.55:1}"><span class="tl-time" style="width:48px;font-size:15px">${clock(s.start)}</span><div class="main"><p class="t">${h(pName(s.p))}</p><p class="s">${h(s.p.area)} · ${v?L('visited','방문함'):L(`${s.p.dur} min`,`${s.p.dur}분`)}</p></div><button class="iconbtn press" data-action="map" data-id="${s.p.id}" aria-label="${L('Directions','길찾기')}">${ico('navigation','sm')}</button><button class="iconbtn press ${v?'on':''}" data-action="mark-visit" data-id="${s.p.id}" aria-label="${v?L('Undo visit','방문 취소'):L('Mark visited','방문 완료')}" aria-pressed="${v}">${ico(v?'circle-check':'check','sm')}</button></div>`}).join('')}</div>`:''}
+ <button class="tlink" data-action="set-phase" data-id="after">${L('End trip and see memories','여행 마치고 기록 보기')}${ico('chevron-right','sm')}</button></div>
+ <p class="foot">${L('Weather, queues, delays and closures here are simulated. Nothing is monitored live.','날씨·웨이팅·지연·휴무는 가상 상황입니다. 실시간 감지는 하지 않아요.')}</p></div>`;
+}
+function renderAfter(){
+ const vis=S.visited.map(id=>BY_ID[id]).filter(Boolean),left=S.saved.filter(id=>!S.visited.includes(id)).length;
+ return `<div class="page"><h1 class="h-display">${L('Memories','여행 기록')}</h1><p class="lede">${tripTitle().t}</p>
+ <div class="prep"><div><div class="bignum">${vis.length}</div><small>${L('places visited','곳을 다녀왔어요')}</small></div><button class="btn primary small press" data-action="share">${ico('share-2','sm')}${L('Share','기록 공유')}</button></div>
+ ${vis.length?`<div class="mosaic">${vis.map(p=>`<button class="m press" data-action="detail" data-id="${p.id}">${img(p.id)}<span>${h(pName(p))}</span></button>`).join('')}</div>`:`<div style="padding:24px 0"><p class="lede">${L('Mark stops as visited on the Today tab and they show up here.','오늘 탭에서 방문 완료를 누르면 여기에 모여요.')}</p><button class="btn line press" data-action="demo-visits">${L('Add 2 sample visits','샘플 방문 2곳 넣기')}</button></div>`}
+ <div class="sec"><div class="sec-h"><h2>${L('Next time','다음 여행')}</h2></div><p class="lede">${L(`${left} saved places you didn’t reach are kept for next time.`,`못 간 저장 장소 ${left}곳은 다음 여행을 위해 남겨 둘게요.`)}</p><div class="btn-row"><button class="btn secondary press" data-action="set-phase" data-id="before">${L('Plan next trip','다음 여행 계획')}</button><button class="btn line press" data-action="set-phase" data-id="during">${L('Back to today','오늘로 돌아가기')}</button></div></div></div>`;
+}
+function renderInbox(){
+ return `<div class="page"><h1 class="h-display">${L('Alerts','알림')}</h1><p class="lede">${L('Only what affects a saved or booked stop.','저장하거나 예약한 장소에 영향이 있는 것만 알려요.')}</p>
+ ${S.alerts.length?`<div class="toolbar"><span style="flex:1"></span><button class="tlink" data-action="read-all">${L('Mark all read','모두 읽음')}</button></div><div class="rows">${S.alerts.map(a=>`<div class="row" style="align-items:flex-start"><span class="lead" style="padding-top:2px">${ico(alertIcon(a))}</span><div class="main"><p class="t" style="white-space:normal">${h(L(a.titleEn,a.titleKo))}</p><p class="s">${h(L(a.descEn,a.descKo))}</p><p class="tagline">${h(a.date||'')}</p>${a.scenario?`<button class="tlink" data-action="alert-review" data-id="${a.scenario}">${L('See alternatives','대안 보기')}${ico('chevron-right','sm')}</button>`:''}</div>${!a.read?'<span class="unread" aria-label="unread"></span>':''}</div>`).join('')}</div>`:`<p class="note">${L('No alerts. Your trip looks fine.','새 알림이 없어요.')}</p>`}
+ <p class="foot">${L('Live monitoring of weather, transit and venues is not connected.','날씨·교통·영업 상태의 실시간 감지는 연결되어 있지 않아요.')}</p><button class="btn line block press" data-action="set-phase" data-id="during">${L('Try a travel situation','돌발 상황 체험하기')}</button></div>`;
+}
+
+/* ---------- 8b. 예약·준비 센터 화면 ---------- */
+function catRow(k){const c=V9_CORE[k],done=isDone(k);return `<button class="row press" data-action="v9-open" data-id="${k}">${ico(V9_ICON[k])}<div class="main"><p class="t">${L(c.en,c.ko)}</p><p class="s">${L(c.subEn,c.subKo)}</p></div><span class="trail ${done?'ok':''}">${done?L('Done','완료'):c.kind==='future'?L('Later','추후'):''}${ico('chevron-right','sm')}</span></button>`}
+function recommendations(){const p=v9(),rec=[];const add=(k,ko,en)=>{if(!isDone(k))rec.push({k,ko,en})};
+ add('esim','도착하자마자 지도와 메신저를 쓰려면 미리 준비하세요.','Have data ready the moment you land.');
+ add('airport',(p.airport==='gmp'?'김포공항':'인천공항')+'에서 '+(p.hotelArea||'숙소')+'까지 가는 방법을 정해 두세요.','Decide how you get from the airport to your stay.');
+ add('hotel','여행 날짜에 맞는 숙소 조건을 비교하세요.','Compare stays for your dates.');
+ if(p.cities==='seoul-busan')add('train','서울과 부산을 오가니 KTX나 고속버스를 확인하세요.','You visit Seoul and Busan: check KTX or buses.');
+ if(S.saved.some(id=>BY_ID[id]?.book))add('activity','저장한 곳 중 예약이 필요할 수 있는 곳이 있어요.','Some saved places may need tickets.');
+ if(!rec.length)return `<p class="callout">${L('Your essentials are marked ready. Recheck provider terms before you fly.','필수 준비를 모두 완료로 표시했어요. 출발 전 예약처 조건을 한 번 더 확인하세요.')}</p>`;
+ return `<div class="group">${rec.slice(0,5).map(r=>`<button class="row press" data-action="v9-open" data-id="${r.k}">${ico(V9_ICON[r.k])}<div class="main"><p class="t">${catLabel(r.k)}</p><p class="s">${L(r.en,r.ko)}</p></div><span class="trail">${ico('chevron-right','sm')}</span></button>`).join('')}</div>`}
+function checkItems(){return `<div class="group">${requiredKeys().map(k=>`<button class="row press" data-action="v9-open" data-id="${k}">${ico(isDone(k)?'circle-check':V9_ICON[k])}<div class="main"><p class="t">${catLabel(k)}</p><p class="s">${isDone(k)?L('Marked done by you','직접 완료 표시함'):L('Mark done only after you buy','구매한 뒤에 완료로 표시')}</p></div><span class="trail ${isDone(k)?'ok':''}">${isDone(k)?L('Done','완료'):ico('chevron-right','sm')}</span></button>`).join('')}<div class="row">${ico(v9().docChecked?'circle-check':'file-text')}<div class="main"><p class="t">${L('Entry documents','입국 서류·절차')}</p><p class="s">${L('Check official rules for your passport','국적·여권별 공식 안내 확인')}</p></div><button class="btn small ${v9().docChecked?'secondary':'line'} press" data-action="v9-docs">${v9().docChecked?L('Undo','취소'):L('Checked','확인함')}</button></div></div>`}
+function recordsList(){const q=v9();if(!q.records.length)return `<div style="padding:24px 0"><p class="lede">${L('No bookings yet. Purchases on provider sites don’t sync, so add a record after you buy.','아직 예약 기록이 없어요. 외부 구매는 자동으로 들어오지 않으니 구매 후 직접 기록하세요.')}</p><button class="btn line press" data-action="v9-center" data-id="overview">${L('Browse essentials','준비 항목 보기')}</button></div>`;
+ return q.records.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).map(r=>`<div class="rec"><div class="tagline" style="margin:0">${ico(V9_ICON[r.cat]||'ticket','sm')} ${catLabel(r.cat)} · <span class="status ${CONFIRMED.includes(r.status)?'ok':r.status==='cancelled'?'bad':''}">${statusText(r.status)}</span></div><h4>${h(r.title)}</h4><p class="tab-num">${fmtDate(r.date)} ${h(r.time||'')}${r.endDate?` ~ ${fmtDate(r.endDate)}`:''} · ${h(r.people||1)}${L(' people','명')} · ${h(r.provider)}${r.reference?` · ${h(r.reference)}`:''}</p><div class="toolbar" style="margin:4px 0 0 -14px"><button class="btn small press" data-action="v9-record-edit" data-id="${h(r.id)}">${L('Update status','상태 변경')}</button><button class="btn small danger press" data-action="v9-record-delete" data-id="${h(r.id)}">${L('Delete','삭제')}</button></div></div>`).join('')}
+function renderBooking(){
+ const q=v9(),tab=q.section||'overview';
+ return `<div class="page"><div class="pagehead"><button class="iconbtn press" data-action="nav" data-id="trip" aria-label="${L('Back to my trip','내 여행으로')}">${ico('chevron-left')}</button><h1>${L('Essentials & bookings','준비·예약')}</h1></div>
+ <div class="prep"><div><div class="bignum">${doneCount()}<span style="color:var(--ink3);font-size:24px">/${totalChecks()}</span></div><small>${L('ready','항목 준비됨')}</small></div><button class="tlink" data-action="v9-setup">${L('Trip details','여행 조건')}${ico('chevron-right','sm')}</button></div>
+ <div class="bar"><div style="width:${completion()}%"></div></div>
+ <p class="datechips tab-num">${fmtDate(q.start)} ~ ${fmtDate(q.end)} · ${q.party}${L(' travelers','명')} · ${q.cities==='seoul-busan'?L('Seoul + Busan','서울·부산'):q.cities==='jeju'?L('Seoul + Jeju','서울·제주'):L('Seoul','서울')}</p>
+ <div class="seg">${[['overview',L('For you','추천')],['checklist',L('Checklist','준비 목록')],['records',L('Bookings','내 예약')]].map(([k,t])=>`<button class="${tab===k?'on':''}" data-action="v9-center" data-id="${k}">${t}</button>`).join('')}</div>`+
+ (tab==='overview'?`<div class="sec-h"><h2>${L('Still to do','아직 남은 준비')}</h2></div>${recommendations()}<div class="sec"><div class="sec-h"><h2>${L('Book & prepare','예약·구매')}</h2></div><div class="group">${Object.keys(V9_CORE).filter(k=>V9_CORE[k].kind==='essential').map(catRow).join('')}</div></div><div class="sec"><div class="sec-h"><h2>${L('More services','추가 서비스')}</h2></div><div class="group">${Object.keys(V9_CORE).filter(k=>V9_CORE[k].kind!=='essential').map(catRow).join('')}</div></div><p class="foot">${L('Prices and availability are not live. Buttons open public provider sites without affiliate tracking.','가격·잔여석은 실시간이 아니에요. 외부 버튼은 제휴 추적 없이 공식 사이트로 연결됩니다.')}</p>`
+ :tab==='checklist'?`${checkItems()}<p class="foot">${L('A tick means you marked it. It is not a provider confirmation or entry approval.','완료 표시는 직접 체크한 것이며 예약처 승인이나 입국 허가를 뜻하지 않아요.')}</p>`
+ :`${recordsList()}<div class="sec"><div class="sec-h"><h2>${L('Activity','활동 기록')}</h2><span class="meta">${q.events.length}</span></div><p class="meta-line tab-num">${L(`${q.events.filter(e=>e.action==='detail_view').length} views · ${q.events.filter(e=>e.action==='provider_click').length} provider visits · ${q.events.filter(e=>e.action==='self_confirm').length} marked booked`,`상품 확인 ${q.events.filter(e=>e.action==='detail_view').length} · 예약처 방문 ${q.events.filter(e=>e.action==='provider_click').length} · 예약 완료 표시 ${q.events.filter(e=>e.action==='self_confirm').length}`)}</p>${q.events.length?`<div class="log">${q.events.slice(0,5).map(e=>`<div>${h(e.at.slice(0,16).replace('T',' '))} · ${h(e.action)} · ${h(e.cat)}</div>`).join('')}</div>`:''}<p class="foot">${L('No provider-confirmed payments or commissions. These are on-device logs.','판매처 확인 결제·수수료는 없어요. 이 기기에 남은 기록입니다.')}</p></div>`)+`</div>`;
+}
+function openCenter(sec='overview'){const q=v9();q.section=['overview','checklist','records'].includes(sec)?sec:'overview';UI.modal=null;S.tab='booking';if(!q.opened){q.opened=true;v9Event('essentials_open','all','entered booking center')}render(true)}
+
+/* ---------- 9. 웰컴 ---------- */
+function renderWelcome(){return `<div class="welcome"><h1 class="h-display">${L('Saved it on social.<br>Now go there.','SNS에 저장해 둔 그곳,<br>이제 가 볼까요')}</h1><p class="lede">${L('Collect posts, confirm the places, and keep the plan going when the day changes.','글을 모으고, 장소를 확인하고, 현장에서 계획이 바뀌어도 이어 가요.')}</p>
+ <button class="mode press" data-action="mode-switch" data-id="foreign"><div class="ph">${img('gyeongbokgung')}</div><h2>${L('Visiting Korea','한국 여행 (방한 외국인)')}${ico('arrow-right')}</h2><p>${L('Transit, eSIM, tickets and on-the-day help in English or Korean','교통·eSIM·관광상품·현장 도움을 영어와 한국어로')}</p></button>
+ <button class="mode press" data-action="mode-switch" data-id="domestic"><div class="ph">${img('jeju-aewol')}</div><h2>${L('Weekend in Korea','국내 주말여행')}${ico('arrow-right')}</h2><p>${L('Cafés, pop-ups, stays and what to do when there’s a queue','맛집·팝업·숙소, 웨이팅이나 비에도 바로 대안')}</p></button>
+ <p class="flow">${L('Save post → find place → route the day → handle changes → book outside','글 저장 → 장소 찾기 → 동선 짜기 → 변수 대응 → 외부 예약')}</p>
+ <p class="foot" style="margin-top:12px">${L('Sample data. AI matching, live alerts and payments are not connected. Everything stays on this device.','샘플 데이터입니다. AI 인식·실시간 알림·결제는 연결되어 있지 않고 모든 데이터는 이 기기에만 저장돼요.')}</p></div>`}
+
+/* ---------- 10. 렌더 ---------- */
+function render(scrollTop=false){
+ renderTop();renderNav();
+ let html;
+ if(!G.modeSelected)html=renderWelcome();
+ else html=S.tab==='discover'?renderDiscover():S.tab==='basket'?renderBasket():S.tab==='trip'?renderTrip():S.tab==='today'?renderToday():S.tab==='booking'?(dom()?renderTrip():renderBooking()):renderInbox();
+ $('#screen').innerHTML=html;renderModal();save();
+ if(scrollTop)$('#screen').scrollTop=0;
+}
+
+/* ---------- 11. 시트(모달) ---------- */
+const X=`<button class="iconbtn press" data-action="modal-close" aria-label="${'닫기'}">${ico('x')}</button>`;
+const head=title=>`<div class="sh"><h2>${title}</h2>${X}</div>`;
+function setModal(type,extra={}){UI.modal={type,...extra};renderModal()}
+function closeModal(){UI.modal=null;UI.photoPreview='';UI.uploadFile='';renderModal()}
+function opt(cat,field,val,label,detail='',price=''){const on=String(draft(cat)[field]||'')===String(val);return `<button class="opt press ${on?'on':''}" data-action="v9-pick" data-cat="${cat}" data-field="${field}" data-value="${h(val)}" aria-pressed="${on}"><b>${label}</b>${detail?`<span>${detail}</span>`:''}${price?`<span class="price">${price}</span>`:''}</button>`}
+function fld(cat,field,label,type='text',opts=null){const v=String(draft(cat)[field]??''),id=`f-${cat}-${field}`;return `<div class="field"><label for="${id}">${label}</label>${opts?`<select id="${id}" data-v9-cat="${cat}" data-v9-field="${field}">${opts.map(([k,l])=>`<option value="${h(k)}" ${v===String(k)?'selected':''}>${l}</option>`).join('')}</select>`:`<input id="${id}" type="${type}" data-v9-cat="${cat}" data-v9-field="${field}" value="${h(v)}" ${type==='number'?'min="1" max="15" inputmode="numeric"':''}/>`}</div>`}
+const sampleWarn=()=>`<p class="callout caution">${L('Options, example prices and times are illustrative. Nothing is ordered here.','옵션·가격·소요시간은 예시입니다. 이 화면에서는 아무것도 주문되지 않아요.')}</p>`;
+const subh=t=>`<div class="sec-h" style="margin:20px 0 10px"><h2 style="font-size:16px">${t}</h2></div>`;
+function provCard(cat,o){const sel=draft(cat).provider===o.id;return `<div class="row">${ico('external-link')}<div class="main"><p class="t">${h(o.name)}${sel?` <span class="status ok">${L('last opened','최근 연 곳')}</span>`:''}</p><p class="s">${L(o.detailEn,o.detailKo)}</p></div><a class="btn line small press" href="${h(o.url)}" ${EXT} data-action="v9-provider" data-cat="${cat}" data-id="${o.id}">${L('Open','열기')}</a></div>`}
+function provStep(cat,ex=''){return `${subh(L('3. Book on an official site','3. 공식 예약처에서 예약'))}${ex}<p class="sub">${L('Buy on the provider site, then come back and record it.','예약처에서 구매한 뒤 돌아와 직접 기록하세요.')}</p><div class="group" style="margin-top:8px">${(V9_PROVIDERS[cat]||[]).map(o=>provCard(cat,o)).join('')}</div><p class="callout caution">${L('Opening a site is not a purchase. Nothing syncs back automatically.','사이트를 열었다고 구매된 것이 아니며, 예약 내역은 자동으로 들어오지 않아요.')}</p>`}
+function finalStep(cat){const d=draft(cat);return `${subh(L('4. Record your booking','4. 예약 기록하기'))}<p class="callout caution">${L('Confirm only after paying on the provider site. This saves your own note, not a ticket.','외부 예약처에서 결제를 마친 경우에만 눌러 주세요. 티켓이 아니라 직접 남기는 기록입니다.')}</p><dl class="kv"><dt>${L('Item','항목')}</dt><dd>${catLabel(cat)}</dd><dt>${L('When','일정')}</dt><dd class="tab-num">${cat==='hotel'?`${fmtDate(d.checkin)} ~ ${fmtDate(d.checkout)}`:cat==='train'?`${h(d.from)} → ${h(d.to)} · ${fmtDate(d.date)} ${h(d.time)}`:cat==='airport'?`${fmtDate(d.date)} ${h(d.arrival)} · ${h(d.destination)}`:cat==='esim'?`${h(d.duration)}${L(' days','일')} · ${h(d.kind)}`:`${fmtDate(d.date)} ${h(d.time)}`}</dd><dt>${L('Provider','예약처')}</dt><dd>${h((V9_PROVIDERS[cat]||[]).find(o=>o.id===d.provider)?.name||L('Not chosen','미선택'))}</dd></dl><button class="btn primary block press" data-action="v9-selfconfirm" data-id="${cat}">${L('I booked it, save record','예약했어요, 기록 저장')}</button><button class="btn line block press" style="margin-top:8px" data-action="v9-pending" data-id="${cat}">${L('Not yet, remind me','아직이에요, 준비 목록에 저장')}</button>`}
+function stepContent(cat,step){
+ const d=draft(cat),people=Number(d.people||v9().party)||1;
+ if(cat==='esim'){
+  if(step===0)return `${subh(L('1. Your phone','1. 사용하는 휴대폰'))}<div class="opts">${opt(cat,'device','iphone','iPhone')}${opt(cat,'device','galaxy','Galaxy')}${opt(cat,'device','android','Android')}${opt(cat,'device','unsure',L('Not sure','잘 모르겠음'))}</div>${subh(L('Carrier lock','통신사 잠금'))}<div class="opts">${opt(cat,'unlocked','yes',L('Unlocked','잠금 해제됨'))}${opt(cat,'unlocked','unsure',L('Not sure','확인 필요'))}${opt(cat,'unlocked','no',L('Locked','잠겨 있음'))}</div><p class="note">${d.unlocked==='no'?L('A locked phone may refuse another carrier’s eSIM. Look at a physical SIM or pocket Wi-Fi.','잠긴 휴대폰은 다른 통신사 eSIM을 못 쓸 수 있어요. 유심이나 포켓 와이파이를 보세요.'):L('Check the exact model, EID and lock status in your phone settings.','정확한 모델·EID·잠금 여부는 휴대폰 설정에서 확인하세요.')}</p>`;
+  if(step===1)return `${subh(L('2. Days in Korea','2. 머무는 기간'))}<div class="opts">${['3','5','7','10','15','30'].map(x=>opt(cat,'duration',x,x+L(' days','일'))).join('')}</div>${subh(L('Data use','데이터 사용량'))}<div class="opts">${opt(cat,'dataUse','light',L('Light','적게'),L('Maps, chat','지도·메신저'))}${opt(cat,'dataUse','medium',L('Normal','보통'),L('Social, search','SNS·검색'))}${opt(cat,'dataUse','heavy',L('Heavy','많이'),L('Video, hotspot','영상·핫스팟'))}</div>${subh(L('Type','연결 방식'))}<div class="opts">${opt(cat,'kind','esim','eSIM')}${opt(cat,'kind','physical',L('SIM card','실물 유심'))}${opt(cat,'kind','wifi',L('Pocket Wi-Fi','포켓 와이파이'))}</div>`;
+  if(step===2){const n=Number(d.duration)||7,base={light:6900,medium:13900,heavy:26900};const cost=base[d.dataUse||'medium']+Math.max(0,n-7)*(d.dataUse==='heavy'?2000:1100),alt=Math.round(cost*1.27/100)*100;return `${subh(L('3. Compare plans','3. 요금제 비교'))}<div class="opts">${opt(cat,'plan','balanced',L('Plan A','요금제 A'),`${n}${L(' days','일')}`,`₩${nfmt(cost)}`)}${opt(cat,'plan','plus',L('Plan B · more data','요금제 B · 넉넉한 데이터'),`${n}${L(' days','일')}`,`₩${nfmt(alt)}`)}</div>${sampleWarn()}`}
+  return provStep('esim',`<p class="note">${L('Install with the provider’s steps, then check data after landing. Never type real QR activation codes here.','판매처 안내대로 설치하고 도착 후 데이터를 확인하세요. 실제 eSIM QR·활성화 코드는 입력하지 마세요.')}</p>`)+finalStep('esim');
+ }
+ if(cat==='hotel'){
+  if(step===0)return `${subh(L('1. Stay','1. 숙박 조건'))}<div class="form">${fld(cat,'city',L('City','도시'))}<div class="grid2">${fld(cat,'checkin',L('Check-in','체크인'),'date')}${fld(cat,'checkout',L('Check-out','체크아웃'),'date')}</div>${fld(cat,'people',L('Guests','인원'),'number')}</div>`;
+  if(step===1)return `${subh(L('2. Room','2. 객실'))}<div class="opts">${opt(cat,'room','double',L('Double','더블'))}${opt(cat,'room','twin',L('Twin','트윈'))}${opt(cat,'room','family',L('Family','패밀리'))}${opt(cat,'room','hostel',L('Budget','가성비'))}</div>${subh(L('Cancellation & breakfast','취소·조식'))}<div class="opts">${opt(cat,'cancel','free',L('Free cancellation','무료 취소'))}${opt(cat,'cancel','any',L('Any','상관없음'))}${opt(cat,'breakfast','yes',L('Breakfast','조식 포함'))}${opt(cat,'breakfast','any',L('No preference','조식 무관'))}</div><p class="note">${L('Example: refundable ₩120,000 vs non-refundable ₩96,000 a night.','예: 취소 가능 1박 120,000원, 취소 불가 96,000원.')}</p>${sampleWarn()}`;
+  if(step===2)return provStep(cat,`<p class="note tab-num">${fmtDate(d.checkin)} ~ ${fmtDate(d.checkout)} · ${h(d.city)} · ${people}${L(' guests','명')}</p>`);
+  return finalStep(cat);
+ }
+ if(cat==='airport'){
+  if(step===0)return `${subh(L('1. Arrival','1. 도착 정보'))}<div class="form">${fld(cat,'airport',L('Airport','도착 공항'),'text',[['icn','Incheon (ICN)'],['gmp','Gimpo (GMP)']])}<div class="grid2">${fld(cat,'date',L('Date','도착일'),'date')}${fld(cat,'arrival',L('Time','도착 시각'),'time')}</div>${fld(cat,'destination',L('Going to','숙소 지역'))}<div class="grid2">${fld(cat,'people',L('People','인원'),'number')}${fld(cat,'bags',L('Bags','짐'),'number')}</div></div>`;
+  if(step===1)return `${subh(L('2. How to get there','2. 이동 방법'))}<div class="opts">${opt(cat,'transfer','arex','AREX',L('~55-75 min · ₩5-15k','약 55~75분 · 5천~1만5천원'))}${opt(cat,'transfer','bus',L('Limousine bus','공항버스'),L('~60-100 min · ₩10-20k','약 60~100분 · 1만~2만원'))}${opt(cat,'transfer','taxi',L('Taxi','택시'),L('~60-120 min · ₩60-120k','약 60~120분 · 6만~12만원'))}${opt(cat,'transfer','pickup',L('Pickup','사전 픽업'),L('~60-120 min · ₩80-140k','약 60~120분 · 8만~14만원'))}</div>${sampleWarn()}`;
+  if(step===2)return provStep(cat,`<p class="note tab-num">${h(d.transfer)} · ${fmtDate(d.date)} ${h(d.arrival)} · ${h(d.destination)}</p>`);
+  return finalStep(cat);
+ }
+ if(cat==='train'){
+  const cities=[['Seoul',L('Seoul','서울')],['Busan',L('Busan','부산')],['Gangneung',L('Gangneung','강릉')]];
+  if(step===0)return `${subh(L('1. Route','1. 구간'))}<div class="form"><div class="grid2">${fld(cat,'from',L('From','출발'),'text',cities)}${fld(cat,'to',L('To','도착'),'text',cities)}</div><div class="grid2">${fld(cat,'date',L('Date','날짜'),'date')}${fld(cat,'time',L('Time','희망 시각'),'time')}</div>${fld(cat,'people',L('Passengers','인원'),'number')}</div>`;
+  if(step===1)return `${subh(L('2. Train or bus','2. 교통수단·좌석'))}<div class="opts">${opt(cat,'transport','ktx','KTX',L('~₩50-80k Seoul-Busan','서울~부산 약 5만~8만원'))}${opt(cat,'transport','bus',L('Express bus','고속버스'),L('~₩20-50k','약 2만~5만원'))}${opt(cat,'seat','standard',L('Standard','일반석'))}${opt(cat,'seat','first',L('Premium','우등·특실'))}</div>${sampleWarn()}`;
+  if(step===2)return provStep(cat,`<p class="note tab-num">${h(d.from)} → ${h(d.to)} · ${fmtDate(d.date)} ${h(d.time)} · ${people}${L(' people','명')}. ${L('Your departure time will be kept free in the itinerary.','출발 시간은 일정에서 비워 둡니다.')}</p>`);
+  return finalStep(cat);
+ }
+ if(cat==='activity'){
+  if(step===0)return `${subh(L('1. Experience','1. 체험 정보'))}<div class="form">${fld(cat,'placeId',L('Place','장소'),'text',PLACES.filter(p=>p.book).map(p=>[p.id,pName(p)]))}<div class="grid2">${fld(cat,'date',L('Date','날짜'),'date')}${fld(cat,'time',L('Time','시간'),'time')}</div>${fld(cat,'people',L('People','인원'),'number')}</div>`;
+  if(step===1)return `${subh(L('2. Ticket','2. 티켓 종류'))}<div class="opts">${opt(cat,'plan','guided',L('Guided','가이드 투어'),L('60 min','60분'),'₩35,000')}${opt(cat,'plan','ticket',L('Entry only','입장권'),L('Self-guided','자유 관람'),'₩15,000')}${opt(cat,'plan','smallgroup',L('Small group','소그룹'),L('90 min','90분'),'₩55,000')}</div><p class="note">${L('Check refund deadlines and voucher rules on the provider page.','취소 마감과 바우처 규칙은 예약처에서 확인하세요.')}</p>${sampleWarn()}`;
+  if(step===2)return provStep(cat,`<p class="note tab-num">${h(pName(BY_ID[d.placeId])||'')} · ${fmtDate(d.date)} ${h(d.time)} · ${people}${L(' people','명')}</p>`);
+  return finalStep(cat);
+ }
+ return `<p>${L(V9_CORE[cat].subEn,V9_CORE[cat].subKo)}</p><p class="note">${V9_CORE[cat].kind==='future'?L('Planned for later. Nothing is purchased here.','추후 제공 예정이에요. 여기서 구매되지 않아요.'):L('Browse only, no checkout is connected.','둘러보기만 가능하고 결제는 연결되어 있지 않아요.')}</p><div class="group">${(V9_PROVIDERS[cat]||[]).map(o=>provCard(cat,o)).join('')}</div><button class="btn secondary block press" style="margin-top:16px" data-action="v9-pending" data-id="${cat}">${L('Save to checklist','준비 목록에 저장')}</button>`;
+}
+function wizardHtml(){const m=UI.modal,core=V9_CORE[m.cat],ess=core.kind==='essential',step=ess?Math.min(3,Math.max(0,m.step||0)):0,steps=[L('Details','조건'),L('Options','옵션'),L('Provider','예약처'),L('Record','기록')];
+ return head(L(core.en,core.ko))+`<p class="sub">${L(core.subEn,core.subKo)}</p>${ess?`<div class="steps">${steps.map((x,i)=>`<button class="${i===step?'on':i<step?'done':''}" data-action="v9-go" data-id="${i}">${i+1}. ${x}</button>`).join('')}</div>`:''}${stepContent(m.cat,step)}${ess?`<div class="btn-row"><button class="btn line press" data-action="v9-back" ${step===0?'disabled':''}>${L('Back','이전')}</button>${step<3?`<button class="btn primary press" data-action="v9-next">${L('Next','다음')}</button>`:`<button class="btn line press" data-action="v9-center" data-id="records">${L('My bookings','내 예약')}</button>`}</div>`:''}`}
+function setupInput(field,label,type,options){const p=v9(),id='s-'+field;return `<div class="field"><label for="${id}">${label}</label>${type==='select'?`<select id="${id}" data-v9-setup="${field}">${options.map(([v,t])=>`<option value="${h(v)}" ${p[field]===v?'selected':''}>${t}</option>`).join('')}</select>`:`<input id="${id}" data-v9-setup="${field}" type="${type}" value="${h(String(p[field]??''))}" ${type==='number'?'min="1" max="15" inputmode="numeric"':''}/>`}</div>`}
+function recordHtml(){const r=v9().records.find(x=>x.id===UI.modal.id);if(!r)return '';const st=[['planned',L('Still to book','아직 예약 전')],['clicked',L('Visited provider','예약처 방문함')],['self_confirmed',L('Booked','예약 완료')],['details_checked',L('Details checked','예약 정보 확인')],['used',L('Used','이용 완료')],['cancelled',L('Cancelled','취소')]];if(r.cat==='esim')st.splice(4,0,['installed',L('Installed','설치 완료')],['ready',L('Data working','데이터 확인')]);
+ return head(h(r.title))+`<p class="sub">${L('Only the status you set is saved. No provider is connected.','직접 정한 상태만 저장돼요. 예약처와 연동되지 않아요.')}</p><div class="opts" style="margin-top:12px">${st.map(([v,t])=>`<button class="opt press ${r.status===v?'on':''}" data-action="v9-status" data-id="${h(r.id)}" data-value="${v}" aria-pressed="${r.status===v}"><b>${t}</b></button>`).join('')}</div><div class="form" style="margin-top:16px"><div class="field"><label for="rf-date">${L('Date','이용일')}</label><input id="rf-date" type="date" data-rf="date" value="${h(r.date||'')}"/></div>${r.cat!=='esim'?`<div class="field"><label for="rf-time">${L('Time (kept free in itinerary)','시간 (일정에서 비워 둠)')}</label><input id="rf-time" type="time" data-rf="time" value="${h(r.time||'10:00')}"/></div>`:''}<div class="field"><label for="rf-ref">${L('Reference or nickname','예약번호 또는 메모')}</label><input id="rf-ref" data-rf="reference" value="${h(r.reference||'')}" maxlength="40" autocomplete="off"/></div></div><p class="callout caution">${L('Don’t enter ticket QR codes, payment or personal ID details.','입장 QR·결제 정보·신분증 번호는 입력하지 마세요.')}</p><button class="btn primary block press" data-action="v9-record-save" data-id="${h(r.id)}">${L('Save','저장')}</button>`}
+function journeySteps(){return [
+ {en:'Import a social post',ko:'SNS 글로 장소 저장',done:S.flags.imported,act:'import-open'},
+ {en:'Review the basket',ko:'여행 바구니 확인',done:S.flags.imported||S.basketSelected.length>0,act:'go-basket'},
+ {en:'Build the route',ko:'동선 만들기',done:S.flags.planned,act:'go-trip'},
+ {en:'Save a booking',ko:'예약 기록 저장',done:S.flags.booked,act:'go-book'},
+ {en:'Use travel mode',ko:'여행 중 모드 써 보기',done:S.phase!=='before',act:'go-today'},
+ {en:'Handle a change',ko:'돌발 상황 대처',done:S.flags.rescued,act:'go-scenario'},
+ {en:'Share a memory',ko:'여행 기록 공유',done:S.flags.shared,act:'go-after'}]}
+function renderModal(){
+ const root=$('#modal'),m=UI.modal;if(!m){root.innerHTML='';root.dataset.t='';return}
+ let b='';const t=m.type;
+ if(t==='import'){
+  b=head(L('Add a post','글 담기'))+`<p>${L('The original is kept in your basket. We suggest places; you confirm the right one.','원본은 바구니에 그대로 보관돼요. 장소 후보를 찾아 드리면 맞는 곳을 직접 골라 주세요.')}</p><div class="seg">${[['link',L('Link','링크')],['photo',L('Screenshot','캡처')],['demo',L('Samples','샘플')]].map(([id,l])=>`<button class="${S.importMode===id?'on':''}" data-action="import-mode" data-id="${id}">${l}</button>`).join('')}</div>`;
+  if(S.importMode==='demo'){const c=dom()?cfg():null;const items=dom()?[['reel',c.reel,L('Cafés & pop-ups','카페·팝업')],['palace',c.palace,L('Weekend trip','주말 여행')],['food',c.food,L('Local food','로컬 맛집')],['river',c.river,L('Sea & views','바다·풍경')]]:[['reel','seongsu-cafe',L('Seongsu café reel','성수 카페 릴스')],['palace','gyeongbokgung',L('Palace photo','경복궁 사진')],['food','gwangjang',L('Food video','맛집 영상')],['river','hangang',L('Han River post','한강 게시물')]];
+   b+=`<div class="regions">${items.map(([id,ph,n])=>`<button class="region press ${S.importPreset===id?'on':''}" data-action="select-preset" data-id="${id}" aria-pressed="${S.importPreset===id}">${img(ph)}<span><b>${n}</b></span></button>`).join('')}</div>`}
+  if(S.importMode==='link')b+=`<div class="field"><label for="socialLink">${L('Post or video URL','게시물·영상 링크')}</label><input id="socialLink" class="input" type="url" inputmode="url" autocomplete="url" placeholder="https://www.instagram.com/reel/..." value="${h(UI.importLink)}"/></div><p class="note">${L('Only the public title and description are read. Private posts are not opened.','공개된 제목·설명만 읽어요. 비공개 게시물은 열지 않아요.')}</p>`;
+  if(S.importMode==='photo')b+=`<label class="upload">${UI.photoPreview?`<img src="${UI.photoPreview}" alt=""/>`:ico('camera','lg')}<b>${UI.uploadFile?h(UI.uploadFile):L('Choose an image','이미지 선택')}</b><span>${L('PNG, JPG, WEBP · sent only to find the place, not stored','PNG, JPG, WEBP · 장소 찾기에만 보내고 서버에 보관하지 않아요')}</span><input id="uploadPhoto" type="file" accept="image/*"/></label>`;
+  b+=`<div class="btn-row"><button class="btn line press" data-action="basket-save-only">${L('Save only','원본만 담기')}</button><button class="btn primary press" data-action="analyze">${L('Save & find place','담고 장소 찾기')}</button></div>`;
+ }
+ if(t==='analysis'){
+  b=head(m.loading?L('Looking for the place','장소를 찾는 중'):L('Is it one of these?','이 중에 있나요?'));
+  if(m.loading)b+=`<div class="spinner" role="status" aria-label="loading"></div><p style="text-align:center">${L('Reading signs, captions and location tags','간판·자막·위치 태그를 살펴보는 중')}</p>`;
+  else if(m.live){const cs=m.live.candidates||[];
+   b+=`<p>${cs.length?L('The original is saved. Pick the right place.','원본은 저장했어요. 맞는 장소를 골라 주세요.'):L('No place could be identified from this post.','이 게시물에서 장소를 찾지 못했어요.')}</p>`+cs.map((c,i)=>`<div class="cand"><div class="thumb sm">${ico(CAT_ICON[c.cat]||'map-pin')}</div><div class="main"><b>${h(c.name)}</b><small>${h(c.address||c.area)}</small><small>${h(c.category||'')}${c.reason?` · ${h(c.reason)}`:''}</small></div><button class="btn small secondary press" data-action="confirm-live" data-id="${i}">${L('This one','이곳')}</button></div>`).join('')+(m.live.hint?`<p class="note">${h(m.live.hint)}</p>`:'')+`<p class="note">${h((m.live.steps||[]).join(' → '))}</p><button class="btn line block press" style="margin-top:8px" data-action="manual-search">${L('Not here, search myself','없어요, 직접 검색')}</button>`}
+  else b+=`<p>${L('The original is saved. These are sample suggestions (place search server is not connected).','원본은 저장했어요. 장소 찾기 서버가 연결되지 않아 예시 후보를 보여 드려요.')}</p>`+(S.analysisChoices||[]).map(id=>{const p=BY_ID[id];return p?`<div class="cand">${thumb(p,'sm')}<div class="main"><b>${h(pName(p))}</b><small>${h(p.area)}</small></div><button class="btn small secondary press" data-action="confirm-place" data-id="${p.id}">${L('This one','이곳')}</button></div>`:''}).join('')+`<button class="btn line block press" style="margin-top:8px" data-action="manual-search">${L('Not here, search myself','없어요, 직접 검색')}</button>`;
+ }
+ if(t==='clip-detail'){
+  const c=S.clips.find(x=>x.id===m.id);if(!c){UI.modal=null;root.innerHTML='';return}
+  let safe=null;try{const u=new URL(c.url);if(/^https?:$/.test(u.protocol))safe=u.href}catch(e){}
+  const sel=S.basketSelected.includes(c.id);
+  b=head(h(clipTitle(c)))+`<div class="hero-ph">${ico('image','lg')}${clipPhoto(c)}</div><p class="sub">${h(clipSource(c))} · ${h(L(c.dateEn,c.dateKo))}</p>${safe?`<a class="btn line block press" href="${h(safe)}" ${EXT}>${ico('external-link','sm')}${L('Open original post','원본 글 열기')}</a>`:''}
+  ${subh(L('Places in this post','이 글의 장소'))}${c.confirmedIds?.length?`<div class="rows">${c.confirmedIds.map(id=>{const p=BY_ID[id];return p?`<div class="row">${thumb(p,'sm')}<div class="main"><p class="t">${h(pName(p))}</p><p class="s">${L('Ready to add to a day','일정에 담을 수 있어요')}</p></div>${ico('circle-check')}</div>`:''}).join('')}</div>`:`<p class="note">${L('No place confirmed yet.','아직 확인된 장소가 없어요.')}</p>`}
+  <button class="btn primary block press" style="margin-top:12px" data-action="basket-analyze" data-id="${h(c.id)}">${L('Find place','장소 찾기')}</button><div class="btn-row"><button class="btn line press" data-action="basket-select" data-id="${h(c.id)}">${sel?L('Deselect','선택 해제'):L('Select','선택')}</button><button class="btn line danger press" data-action="basket-delete" data-id="${h(c.id)}">${L('Delete','삭제')}</button></div>`;
+ }
+ if(t==='detail'){
+  const p=BY_ID[m.id];if(!p){UI.modal=null;root.innerHTML='';return}
+  const reg=p.region?L(LOCAL_REGIONS[p.region].en,LOCAL_REGIONS[p.region].ko):L('Seoul','서울');const saved=S.saved.includes(p.id);
+  b=head(h(pName(p)))+`${p.live&&!hasPhoto(p.id)?'':`<div class="hero-ph">${ico(CAT_ICON[p.cat],'lg')}${img(p.id,pName(p))}</div>`}${creditLine(p.id)}${p.demo?`<p class="callout caution">${L('Fictional sample venue, not a real business.','실제 매장이 아닌 가상 샘플 장소예요.')}</p>`:''}<p>${h(pShort(p))}</p>
+  ${p.live?liveInfo(p):`<dl class="kv"><dt>${L('Area','지역')}</dt><dd>${h(p.area)}, ${reg}</dd><dt>${L('Hours','운영')}</dt><dd>${h(p.hours)}</dd><dt>${L('Price','요금')}</dt><dd class="tab-num">${h(p.price)}</dd><dt>${L('Transit','교통')}</dt><dd>${h(p.station)}</dd><dt>${L('Visit','체류')}</dt><dd>${p.dur}${L(' min',' 분')} · ${p.indoor?L('indoor','실내'):L('outdoor','야외')}</dd></dl><p class="note">${L('Details are samples. Check the official venue before visiting.','정보는 예시입니다. 방문 전 공식 정보를 확인하세요.')}</p>`}
+  <div class="btn-row"><button class="btn ${saved?'secondary':'line'} press" data-action="save" data-id="${p.id}" aria-pressed="${saved}">${ico('heart','sm')}${saved?L('Saved','저장됨'):L('Save','저장')}</button><button class="btn line press" data-action="map" data-id="${p.id}">${ico('navigation','sm')}${L('Directions','길찾기')}</button></div>${p.book?`<button class="btn primary block press" style="margin-top:8px" data-action="book-open" data-id="${p.id}">${ico('ticket','sm')}${L('Booking options','예약 알아보기')}</button>`:''}`;
+ }
+ if(t==='book'){
+  const p=BY_ID[m.id];if(!p){UI.modal=null;root.innerHTML='';return}
+  b=head(L('Before you go','방문 전 예약'))+`<div class="row">${thumb(p,'sm')}<div class="main"><p class="t">${h(pName(p))}</p><p class="s">${h(p.area)}</p></div></div><p class="callout caution">${p.demo?L('This is a fictional venue and can’t be booked.','가상 샘플 장소라 예약할 수 없어요.'):L('No ticket is bought here. Only your own reservation note is saved.','여기서 티켓이 결제되지 않아요. 내 예약 메모만 저장돼요.')}</p>
+  ${subh(L('Search a booking site','예약처 검색'))}<div class="group">${dom()?`<div class="row">${ico('external-link')}<div class="main"><p class="t">${L('Naver booking','네이버 예약')}</p></div><a class="btn line small press" ${EXT} href="${h(bookUrl('naver',p))}">${L('Open','열기')}</a></div>`:''}<div class="row">${ico('external-link')}<div class="main"><p class="t">Klook</p></div><a class="btn line small press" ${EXT} href="${h(bookUrl('klook',p))}">${L('Open','열기')}</a></div><div class="row">${ico('external-link')}<div class="main"><p class="t">Trip.com</p></div><a class="btn line small press" ${EXT} href="${h(bookUrl('trip',p))}">${L('Open','열기')}</a></div></div>
+  <div class="field" style="margin-top:16px"><label for="bookTime">${L('Planned time','방문 예정 시간')}</label><select id="bookTime" class="input"><option>14:00</option><option>16:00</option><option>11:30</option></select></div><button class="btn primary block press" style="margin-top:12px" data-action="book-confirm" data-id="${p.id}">${L('Save note','예약 메모 저장')}</button>`;
+ }
+ if(t==='booked'){const bk=S.bookings.find(x=>x.place===m.id),p=BY_ID[m.id];b=head(L('Saved to your trip','내 여행에 저장했어요'))+`<div class="row">${thumb(p,'sm')}<div class="main"><p class="t">${h(pName(p))}</p><p class="s tab-num">${h(bk?.time||'14:00')}</p></div>${ico('circle-check')}</div><p class="note">${L('This note is not valid for entry, payment or check-in.','이 메모는 입장·결제·체크인에 쓸 수 없어요.')}</p><button class="btn primary block press" data-action="modal-close">${L('Done','확인')}</button>`}
+ if(t==='map'){
+  const p=BY_ID[m.id];if(!p){UI.modal=null;root.innerHTML='';return}
+  const n=encodeURIComponent(p.ko);
+  b=head(L('Open in a map app','지도 앱으로 열기'))+`<div class="row">${thumb(p,'sm')}<div class="main"><p class="t">${h(pName(p))}</p><p class="s">${h(p.station)}</p></div></div><p class="sub" style="margin:12px 0">${L('Routes and transit come from your map app.','실제 경로와 대중교통은 지도 앱에서 확인해요.')}</p>
+  <div class="group"><a class="row press" style="text-decoration:none" href="https://map.naver.com/p/search/${n}" ${EXT}>${ico('map-pin')}<div class="main"><p class="t">NAVER Map</p></div>${ico('external-link','sm')}</a><a class="row press" style="text-decoration:none" href="https://map.kakao.com/link/to/${n},${p.lat},${p.lng}" ${EXT}>${ico('map-pin')}<div class="main"><p class="t">KakaoMap</p></div>${ico('external-link','sm')}</a><a class="row press" style="text-decoration:none" href="https://www.google.com/maps/search/?api=1&query=${p.lat}%2C${p.lng}" ${EXT}>${ico('map-pin')}<div class="main"><p class="t">Google Maps</p></div>${ico('external-link','sm')}</a></div>`;
+ }
+ if(t==='scenario'){
+  const k=m.id,s=SCENARIOS[k];if(!s){UI.modal=null;root.innerHTML='';return}
+  const target=BY_ID[s.target],inCur=allPlanned().includes(s.target),selc=S.scenarioChoice||s.choices[0];
+  b=head(h(L(s.titleEn,s.titleKo)))+`<p>${h(L(s.detailEn,s.detailKo))}</p>`;
+  const near=nearStop();
+  if(k==='restroom')b+=`<p class="callout">${L(`Searches public restrooms near ${pName(near)}. Check access on site.`,`${pName(near)} 근처 공중화장실을 검색해요. 개방 여부는 현장에서 확인하세요.`)}</p><a class="btn primary block press" ${EXT} href="${h(restroomUrl())}">${ico('map-pin','sm')}${L('Search on map','지도에서 찾기')}</a><button class="btn line block press" style="margin-top:8px" data-action="scenario-finish">${L('Found one, continue','찾았어요, 여행 계속')}</button>`;
+  else if(k==='smoking')b+=`<p class="callout">${L('Search area','검색 기준')}: <b>${h(pName(near))}</b></p><p class="note">${L('Results don’t confirm a smoking area exists or is open. Follow on-site signs. Your location is not used.','검색 결과가 흡연구역의 실제 운영을 보장하지 않아요. 현장 표지를 따르세요. 위치 정보는 쓰지 않아요.')}</p><a class="btn primary block press" ${EXT} href="${h(smokingUrl('naver'))}">${L('Search NAVER Map','네이버지도에서 찾기')}</a><a class="btn line block press" style="margin-top:8px" ${EXT} href="${h(smokingUrl('google'))}">Google Maps</a><button class="btn line block press" style="margin-top:8px" data-action="scenario-finish">${L('Continue trip','여행 계속')}</button>`;
+  else{
+   b+=`${target?`<p class="sub">${L('Affects','영향받는 곳')}: <b style="color:var(--ink)">${h(pName(target))}</b>${!inCur?' · '+L('not on your route, so the pick is added to today','일정에 없어 선택한 곳을 오늘에 추가해요'):''}</p>`:''}${subh(L('Pick an alternative','대안 고르기'))}`+
+   s.choices.map(id=>{const p=BY_ID[id];if(!p)return '';const on=selc===id,pc=recPct(k,id);return `<button class="cand press ${on?'on':''}" data-action="scenario-choice" data-id="${id}" aria-pressed="${on}">${thumb(p,'sm')}<div class="main"><b>${h(pName(p))}</b><small>${h(p.area)} · ${p.indoor?L('indoor','실내'):L('outdoor','야외')} · ${p.dur}${L(' min','분')}</small><div class="share"><div class="bar"><div style="width:${Math.min(100,pc)}%"></div></div><span class="tab-num">${pc}%</span></div></div><span class="radio"></span></button>`}).join('')+
+   `<p class="note">${h(L(s.reasonEn,s.reasonKo))} ${L('Percentages are simulated, not real user data.','비율은 가상 수치이며 실제 이용자 데이터가 아니에요.')}</p>${k==='delay'?`<p class="callout caution">${L('Check the actual detour in a live transit app. This only reorders your plan.','실제 우회 경로는 교통 앱에서 확인하세요. 여기서는 일정만 바꿔요.')}</p>`:''}<div class="btn-row"><button class="btn line press" data-action="scenario-cancel">${L('Keep plan','그대로 두기')}</button><button class="btn primary press" data-action="scenario-apply" data-id="${k}">${L('Update plan','일정 바꾸기')}</button></div>`;
+  }
+ }
+ if(t==='how-route')b=head(L('How the route is built','동선은 이렇게 짜요'))+`<ol style="padding-left:20px;margin:0 0 12px;color:var(--ink2);line-height:1.8"><li>${L('Group saved places by area','저장한 곳을 지역별로 묶기')}</li><li>${L('Order by nearest next stop','가까운 곳부터 순서 정하기')}</li><li>${L('Add visit time and a travel buffer','체류 시간과 이동 여유 더하기')}</li><li>${L('Keep booked times free','예약한 시간은 비워 두기')}</li><li>${L('You can reorder anything','언제든 순서 바꾸기')}</li></ol><p class="note">${L('Uses straight-line distance and fixed visit times. It is not a verified route.','직선거리와 고정 체류시간으로 계산해요. 검증된 경로가 아니에요.')}</p><button class="btn primary block press" data-action="modal-close">${L('Got it','확인')}</button>`;
+ if(t==='controls'){
+  const st=journeySteps(),dn=st.filter(x=>x.done).length;
+  b=head(L('Trip settings','여행 설정'))+`${subh(L('Design theme','디자인 테마'))}${themePicker()}${subh(L('Trip type','여행 유형'))}<div class="seg"><button class="${!dom()?'on':''}" data-action="mode-switch" data-id="foreign">${L('Visiting Korea','방한 여행')}</button><button class="${dom()?'on':''}" data-action="mode-switch" data-id="domestic">${L('Domestic','국내 여행')}</button></div>${dom()?`<div class="regions">${Object.entries(LOCAL_REGIONS).map(([k,r])=>`<button class="region press ${G.region===k?'on':''}" data-action="region-switch" data-id="${k}">${img(r.start[0])}<span><b>${L(r.en,r.ko)}</b></span></button>`).join('')}</div>`:''}
+  ${subh(L('Stage','여행 단계'))}<div class="seg">${[['before',L('Before','여행 전')],['during',L('During','여행 중')],['after',L('After','귀국 후')]].map(([id,n])=>`<button class="${S.phase===id?'on':''}" data-action="set-phase" data-id="${id}">${n}</button>`).join('')}</div>
+  ${subh(L('Try a situation','상황 체험'))}<div class="quick">${QUICK_ORDER.map(id=>`<button class="press ${S.scenario===id?'on':''}" data-action="scenario" data-id="${id}">${ico(SC_ICON[id])}${L(SCENARIOS[id].en,SCENARIOS[id].ko).split('·')[0]}</button>`).join('')}<button class="press" data-action="go-basket">${ico('shopping-basket')}${L('Basket','바구니')}</button></div>
+  <div class="sec-h" style="margin:24px 0 8px"><h2 style="font-size:16px">${L('Feature checklist','기능 점검표')}</h2><span class="meta tab-num">${dn}/${st.length}</span></div><div class="bar" style="margin-bottom:4px"><div style="width:${dn/st.length*100}%"></div></div><div class="rows">${st.map((x,i)=>`<button class="row press" data-action="${x.act}">${ico(x.done?'circle-check':'chevron-right',x.done?'':'sm')}<div class="main"><p class="t" style="${x.done?'color:var(--ink3)':''}">${i+1}. ${L(x.en,x.ko)}</p></div></button>`).join('')}</div>
+  <div class="group" style="margin-top:16px"><button class="row press" data-action="share">${ico('share-2')}<div class="main"><p class="t">${L('Share itinerary','일정 공유')}</p></div></button><button class="row press" data-action="credits">${ico('camera')}<div class="main"><p class="t">${L('Photo credits','사진 출처·라이선스')}</p></div></button><button class="row press" data-action="mode-home">${ico('compass')}<div class="main"><p class="t">${L('Start screen','처음 화면')}</p></div></button><button class="row press" data-action="reset-request">${ico('trash-2')}<div class="main"><p class="t" style="color:var(--neg)">${L('Reset this trip','이 여행 초기화')}</p></div></button></div>
+  <p class="foot">${L('Works for real: saving posts, confirming places, selecting, adding to days, reordering, applying alternatives. Simulated: AI recognition, transit/queue/closure info, payments, selection shares.','실제 동작: SNS 원본 보관, 장소 확인, 선택·삭제, 일정 담기, 순서 변경, 대안 적용. 가상: AI 인식, 교통·웨이팅·휴무 정보, 결제, 선택 비율.')}</p>`;
+ }
+ if(t==='credits')b=head(L('Photo credits','사진 출처·라이선스'))+`<p class="sub">${L('Place photos from Wikimedia Commons, cropped to 640×480. Icons: Lucide (ISC). Font: NanumSquareRound (SIL OFL 1.1). Fictional venues show a category icon instead.','장소 사진은 위키미디어 공용 사진을 640×480으로 잘라 썼어요. 아이콘은 Lucide(ISC), 글꼴은 나눔스퀘어라운드(SIL OFL 1.1)입니다. 가상 매장은 분류 아이콘으로 표시해요.')}</p>`+Object.entries(PHOTO_CREDITS).map(([id,c])=>`<div class="cr"><img src="${photoSrc(id)}" alt="" loading="lazy"/><div><b>${h(pName(BY_ID[id]))}</b><br>${h(c.artist||'Unknown')} · <a href="${h(c.licenseUrl||c.page)}" ${EXT}>${h(c.license)}</a> · <a href="${h(c.page)}" ${EXT}>${h(c.title)}</a></div></div>`).join('');
+ if(t==='reset-confirm')b=head(L('Reset this trip?','이 여행을 초기화할까요?'))+`<p>${L('Saved links, screenshots, bookings and route edits for this trip go back to the starting sample. This can’t be undone.','이 여행의 링크·캡처·예약·일정 수정이 처음 샘플 상태로 돌아가요. 되돌릴 수 없어요.')}</p><div class="btn-row"><button class="btn line press" data-action="modal-close">${L('Cancel','취소')}</button><button class="btn primary press" style="background:var(--neg)" data-action="reset-confirmed">${L('Reset','초기화')}</button></div>`;
+ if(t==='confirm')b=head(h(m.title))+`<p>${h(m.desc||'')}</p><div class="btn-row"><button class="btn line press" data-action="modal-close">${L('Cancel','취소')}</button><button class="btn primary press" style="background:var(--neg)" data-action="confirm-yes">${L('Delete','삭제')}</button></div>`;
+ if(t==='local-offer'){const o=LOCAL_BENEFITS[m.id];b=head(L(o.en,o.ko))+`<p>${L(o.descEn,o.descKo)}</p><p class="callout caution">${L('No real discount, booking, payment or commission is recorded.','실제 할인·예약·결제·수수료는 기록되지 않아요.')}</p><a class="btn primary block press" ${EXT} href="${h(offerUrl(m.id))}">${ico('external-link','sm')}${L('Search on provider site','외부 서비스에서 검색')}</a>`}
+ if(t==='region-picker')b=head(L('Where to?','어디로 갈까요?'))+`<p class="sub">${L('Each region keeps its own basket and route.','지역마다 바구니와 일정이 따로 저장돼요.')}</p><div class="regions" style="margin-top:12px">${Object.entries(LOCAL_REGIONS).map(([k,r])=>`<button class="region press ${G.region===k&&dom()?'on':''}" data-action="region-switch" data-id="${k}">${img(r.start[0])}<span><b>${L(r.en,r.ko)}</b><small>${L(r.subtitleEn,r.subtitleKo)}</small></span></button>`).join('')}</div>`;
+ if(t==='v9-wizard')b=wizardHtml();
+ if(t==='v9-setup')b=head(L('Trip details','여행 조건'))+`<p class="sub">${L('Sets your checklist and default booking dates.','준비 목록과 예약 기본 날짜에 반영돼요.')}</p><div class="form" style="margin-top:12px"><div class="grid2">${setupInput('start',L('Arrive','입국일'),'date')}${setupInput('end',L('Leave','출국일'),'date')}</div>${setupInput('cities',L('Cities','여행 도시'),'select',[['seoul',L('Seoul','서울')],['seoul-busan',L('Seoul + Busan','서울 + 부산')],['jeju',L('Seoul + Jeju','서울 + 제주')]])}<div class="grid2">${setupInput('party',L('Travelers','인원'),'number')}${setupInput('bags',L('Bags','짐'),'number')}</div><div class="grid2">${setupInput('airport',L('Airport','도착 공항'),'select',[['icn','Incheon (ICN)'],['gmp','Gimpo (GMP)']])}${setupInput('arrivalTime',L('Landing','도착 시각'),'time')}</div>${setupInput('hotelArea',L('Staying in','숙박 지역'),'text')}</div><p class="note">${L('No passport, card or booking numbers needed.','여권·카드·예약번호는 필요 없어요.')}</p><button class="btn primary block press" data-action="v9-setup-save">${L('Save','저장')}</button>`;
+ if(t==='v9-record')b=recordHtml();
+ const key=t+(m.id||m.cat||''),prev=root.querySelector('.sheet')?.scrollTop||0,same=root.dataset.t===key;
+ root.innerHTML=`<div class="layer" role="dialog" aria-modal="true" data-action="backdrop"><div class="sheet"><div class="grab"></div>${b}</div></div>`;
+ root.dataset.t=key;
+ const sh=root.querySelector('.sheet');if(same&&sh){sh.style.animation='none';root.querySelector('.layer').style.animation='none';sh.scrollTop=prev}
+}
+
+/* ---------- 12. 바구니·가져오기 로직 ---------- */
+function resolvePreset(){let t=S.importPreset;if(S.importMode==='link'){const l=UI.importLink.toLowerCase();t=/palace|gyeong|hanok|bukchon/.test(l)?'palace':/food|noodle|market|eat|맛집/.test(l)?'food':/river|hangang|beach|sea/.test(l)?'river':'reel'}if(S.importMode==='photo'){const f=UI.uploadFile.toLowerCase();t=/palace|gyeong/.test(f)?'palace':/food|noodle/.test(f)?'food':/river|hangang|beach/.test(f)?'river':'reel'}return t}
+function suggestFrom(preset){if(dom()){const c=cfg();return preset==='palace'?[c.palace,c.outdoor]:preset==='food'?[c.food,c.restaurant]:preset==='river'?[c.river,c.indoor]:[c.reel,c.backup]}return preset==='palace'?['gyeongbokgung','bukchon']:preset==='food'?['seongsu-noodle','gwangjang']:preset==='river'?['hangang','n-seoul-tower']:['seongsu-cafe','seongsu-popup']}
+function makeClip(){
+ const mode=S.importMode;
+ if(mode==='link'){if(!UI.importLink.trim()){toast(L('Paste a link first','먼저 링크를 입력하세요'));return null}try{const u=new URL(UI.importLink.trim());if(!/^https?:$/.test(u.protocol))throw 0}catch(e){toast(L('Enter an http(s) URL','https://로 시작하는 주소를 입력하세요'));return null}}
+ if(mode==='photo'&&!UI.uploadFile){toast(L('Choose a screenshot first','먼저 이미지를 선택하세요'));return null}
+ const preset=resolvePreset(),c0=dom()?cfg():null;
+ const meta={reel:['','#b5d6fc','#6696d0',dom()?[c0.ko+' 카페·팝업 릴스',c0.en+' café & pop-up']:['성수 카페 릴스','Seongsu social reel']],palace:['','#b7e3f6','#7ea3cf',dom()?[c0.ko+' 주말 여행 사진',c0.en+' weekend photo']:['서울 궁궐 사진','Seoul palace photo']],food:['','#d2d6ff','#868fd0',dom()?[c0.ko+' 로컬 맛집 영상',c0.en+' food video']:['맛집 영상','Korean food reel']],river:['','#b9e4eb','#65a7d1',dom()?[c0.ko+' 바다·풍경 콘텐츠',c0.en+' scenery post']:['한강 사진','Han River photo']]}[preset];
+ let host='';try{host=new URL(UI.importLink).hostname.replace('www.','')}catch(e){}
+ const srcName=/instagram/.test(host)?['인스타그램 링크','Instagram link']:/tiktok/.test(host)?['틱톡 링크','TikTok link']:/youtu/.test(host)?['유튜브 링크','YouTube link']:['공유 링크','Shared URL'];
+ const c={id:'clip-'+Date.now()+'-'+Math.floor(Math.random()*1e4),mode,preset,
+  titleKo:mode==='photo'?UI.uploadFile:mode==='link'?srcName[0]+(host?` · ${host}`:''):meta[3][0],titleEn:mode==='photo'?UI.uploadFile:mode==='link'?srcName[1]+(host?` · ${host}`:''):meta[3][1],
+  sourceKo:mode==='photo'?'내 캡처 이미지':mode==='link'?srcName[0]:'SNS 샘플',sourceEn:mode==='photo'?'Screenshot':mode==='link'?srcName[1]:'Sample post',
+  emoji:meta[0],color1:meta[1],color2:meta[2],dateKo:'방금 담음',dateEn:'Just saved',url:mode==='link'?UI.importLink.trim():'',thumb:mode==='photo'?UI.photoPreview:'',suggestedIds:suggestFrom(preset),confirmedIds:[]};
+ S.clips.unshift(c);S.activeClipId=c.id;UI.importLink='';UI.uploadFile='';UI.photoPreview='';return c;
+}
+function simAnalysis(c){S.analysisChoices=(c.suggestedIds||suggestFrom(c.preset)).slice();setTimeout(()=>{if(UI.modal?.type==='analysis'){UI.modal.loading=false;renderModal()}},700)}
+function startAnalysis(existing){const big=UI.photoAnalyze;const c=existing?S.clips.find(x=>x.id===existing):makeClip();UI.photoAnalyze='';if(!c)return;S.activeClipId=c.id;setModal('analysis',{loading:true});save();
+ if(c.mode==='demo'||!/^https?:$/.test(location.protocol)){simAnalysis(c);return}
+ if(c.liveCandidates?.length&&existing){UI.modal.loading=false;UI.modal.live={candidates:c.liveCandidates,steps:[L('Previous result','이전 분석 결과')]};renderModal();return}
+ const body=c.mode==='photo'?{mode:'photo',image:big||c.thumb}:{mode:'link',url:c.url};
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),35000);
+ fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal}).then(r=>r.ok||r.status===429?r.json():Promise.reject(r.status)).then(d=>{clearTimeout(tm);if(UI.modal?.type!=='analysis'||S.activeClipId!==c.id)return;
+  if(d.error){UI.modal.loading=false;UI.modal.live={candidates:[],steps:[d.error]};renderModal();return}
+  if(d.demo){simAnalysis(c);return}
+  c.liveCandidates=(d.candidates||[]).slice(0,5);save();UI.modal.loading=false;UI.modal.live=d;UI.modal.live.candidates=c.liveCandidates;renderModal()})
+ .catch(()=>{clearTimeout(tm);if(UI.modal?.type==='analysis')simAnalysis(c)})}
+function confirmLive(i){const c=S.clips.find(x=>x.id===S.activeClipId);const cand=(UI.modal?.live?.candidates||c?.liveCandidates||[])[Number(i)];if(!cand)return;const id=addLive(cand);importPlace(id);fetchDetail(id)}
+function fetchDetail(id){const p=BY_ID[id];if(!p||!p.live)return;fetch('/api/detail',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:p.ko,lat:p.lat,lng:p.lng})}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{p.hours=d.hours||'';p.closed=d.closed||'';p.price=d.price||'';p.menu=d.menu||'';p.station=d.station?`${d.station.name}${d.station.meters?` · ${d.station.meters}m`:''}`:'';p.infoSrc=d.source||'';p.checkedAt=d.checkedAt||'';saveLive();if(UI.modal?.type==='detail'&&UI.modal.id===id)renderModal();if(d.hours||d.closed)toast(L('Opening info added from official data','공식 데이터에서 운영 정보를 가져왔어요'))}).catch(()=>{})}
+function importPlace(id){if(!BY_ID[id])return;const c=S.clips.find(x=>x.id===S.activeClipId);if(c){c.confirmedIds=c.confirmedIds||[];if(!c.confirmedIds.includes(id))c.confirmedIds.push(id)}if(!S.saved.includes(id))S.saved.push(id);S.flags.imported=true;UI.modal=null;S.tab='basket';S.basketFilter='all';if(c&&!S.basketSelected.includes(c.id))S.basketSelected.push(c.id);render(true);toast(L('Place confirmed The original stays in your basket.','장소를 확인했어요 원본도 바구니에 남아있습니다.'))}
+function basketToDay(){const ids=[...new Set(S.clips.filter(c=>S.basketSelected.includes(c.id)).flatMap(c=>c.confirmedIds||[]))];if(!ids.length){toast(L('Select a confirmed clip first','먼저 장소가 확인된 스크랩을 선택하세요'));return}const d=Math.max(1,Math.min(S.days,S.basketDay));S.itinerary[d]=S.itinerary[d]||[];let n=0;ids.forEach(id=>{if(!S.saved.includes(id))S.saved.push(id);if(!S.itinerary[d].includes(id)){S.itinerary[d].push(id);n++}});S.basketSelected=[];S.flags.planned=true;S.day=d;S.tab='trip';S.phase='before';UI.modal=null;render(true);toast(L(`${n} places added to Day ${d}`,`DAY ${d} 일정에 ${n}개 장소를 추가했어요`))}
+
+/* ---------- 13. 시나리오 ---------- */
+function triggerScenario(k){const s=SCENARIOS[k];if(!s)return;S.phase='during';S.tab='today';S.scenario=k;S.scenarioChoice=s.choices[0]||null;S.alerts.unshift({id:'a'+Date.now(),icon:s.emoji,titleEn:s.titleEn,titleKo:s.titleKo,descEn:s.detailEn,descKo:s.detailKo,date:L('Just now','방금'),read:false,scenario:k});UI.modal={type:'scenario',id:k};render(true);toast(L('New travel situation','돌발 상황 알림이 도착했어요'))}
+function applyScenario(k){
+ const sc=SCENARIOS[k];if(!sc)return;const choice=S.scenarioChoice||sc.choices[0];
+ const locked=!dom()&&v9().records.some(r=>r.cat==='activity'&&r.placeId===sc.target&&CONFIRMED.includes(r.status));
+ if(locked){if(choice){S.itinerary[S.day]=S.itinerary[S.day]||[];if(!S.itinerary[S.day].includes(choice))S.itinerary[S.day].push(choice);if(!S.saved.includes(choice))S.saved.push(choice)}S.alerts.unshift({id:'p'+Date.now(),icon:'lock',titleKo:'예약이 보호된 상태에서 대안을 추가했어요',titleEn:'Booked stop protected; alternative added',descKo:'예약된 장소는 삭제하지 않았습니다. 예약처 공지를 확인하세요.',descEn:'Your booked stop was kept. Check the venue notices.',date:L('Just now','방금'),read:false})}
+ else{let changed=false;for(const d of Object.keys(S.itinerary)){const i=S.itinerary[d].indexOf(sc.target);if(i>=0){if(!S.itinerary[d].includes(choice))S.itinerary[d][i]=choice;else S.itinerary[d].splice(i,1);changed=true;break}}
+  if(!changed&&choice){const d=S.day;S.itinerary[d]=S.itinerary[d]||[];if(!S.itinerary[d].includes(choice))S.itinerary[d].splice(Math.min(1,S.itinerary[d].length),0,choice)}
+  S.alerts.unshift({id:'u'+Date.now(),icon:'check',titleEn:'Your plan was updated',titleKo:'일정 변경이 적용됐어요',descEn:`Selected alternative: ${BY_ID[choice]?.en||'changed stop'}. Check hours and routes before visiting.`,descKo:`선택한 대안: ${BY_ID[choice]?.ko||'변경된 장소'}. 방문 전 운영시간과 경로를 확인하세요.`,date:L('Just now','방금'),read:false})}
+ if(choice&&!S.saved.includes(choice))S.saved.push(choice);S.flags.rescued=true;S.scenario=null;S.scenarioChoice=null;UI.modal=null;render(true);toast(locked?L('Booked stop kept; alternative added','기존 예약을 유지하고 대안을 추가했어요'):L('Done! Your itinerary has changed.','완료! 여행 일정이 변경됐어요.'));
+}
+
+/* ---------- 14. 공유 ---------- */
+function shareTrip(){
+ const it=Array.from({length:S.days},(_,i)=>`DAY ${i+1}: ${(S.itinerary[i+1]||[]).map(x=>pName(BY_ID[x])||x).join(' → ')||'-'}`).join('\n');
+ const v=S.visited.map(x=>pName(BY_ID[x])).join(', ');
+ const text=`Jay’s Trip · ${tripTitle().t}\n${it}\n${L('Visited','방문')}: ${v||L('No check-ins yet','아직 방문 기록 없음')}\n${L('Verify place information before visiting.','방문 전 장소 정보를 확인하세요.')}`;
+ S.flags.shared=true;save();renderModal();
+ if(navigator.share)navigator.share({title:'Jay’s Trip',text}).then(()=>toast(L('Share opened','공유 메뉴를 열었어요'))).catch(e=>{if(e&&e.name==='AbortError')return;copyText(text)});else copyText(text);
+}
+function copyText(text){if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(()=>toast(L('Trip copied to clipboard!','여행 일정이 복사됐어요!'))).catch(()=>downloadText(text));else downloadText(text)}
+function downloadText(text){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download='Jays_Trip_my_trip.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast(L('Saved as a text file','여행 기록을 텍스트로 저장했어요'))}catch(e){toast(L('Sharing is unavailable','공유를 지원하지 않는 환경입니다'))}}
+
+/* ---------- 15. 모드 전환 ---------- */
+function switchMode(mode,region){save();G.mode=mode;if(mode==='domestic'&&region&&LOCAL_REGIONS[region])G.region=region;G.modeSelected=true;loadProfile();buildScenarios();S.tab='discover';S.phase='before';S.search='';S.filter='all';UI.modal=null;render(true);toast(mode==='domestic'?L(cfg().en+' trip mode',cfg().ko+' 여행 모드로 전환했어요'):L('Visitor mode ready','방한 외국인 모드로 전환했어요'))}
+
+/* ---------- 16. v9 예약 기록 ---------- */
+function bookingRecord(cat,status){
+ const q=v9(),d=draft(cat);
+ if(cat==='hotel'&&String(d.checkin)>=String(d.checkout)){toast(L('Checkout must be after check-in','체크아웃은 체크인 이후여야 합니다'));return}
+ if(cat==='train'&&d.from===d.to){toast(L('Choose different cities','출발지와 도착지는 달라야 합니다'));return}
+ const names={esim:L('Korea mobile data plan','한국 데이터 통신 준비'),hotel:`${d.city||'Seoul'} ${L('accommodation','숙박')}`,airport:`${d.airport==='gmp'?'Gimpo':'Incheon'} ${L('airport transfer','공항 이동')}`,train:`${d.from} → ${d.to} ${d.transport==='bus'?L('bus','버스'):'KTX'}`,activity:pName(BY_ID[d.placeId])||L('Korean experience','한국 관광 체험')};
+ const prov=(V9_PROVIDERS[cat]||[]).find(o=>o.id===d.provider)?.name||L('Not specified','미지정');
+ const date=cat==='hotel'?d.checkin:cat==='esim'?q.start:d.date;
+ const time=cat==='hotel'?'19:00':cat==='airport'?clock(Math.min(1439,toMin(d.arrival)+90)):cat==='esim'?'':(d.time||'10:00');
+ const dur=cat==='hotel'?35:cat==='train'?180:cat==='airport'?90:cat==='activity'?(d.plan==='smallgroup'?90:60):0;
+ const r={id:'rec-'+Date.now()+'-'+Math.floor(Math.random()*1e3),cat,status,title:names[cat],date,time,duration:dur,endDate:cat==='hotel'?d.checkout:null,people:Number(d.people)||q.party,provider:prov,placeId:cat==='activity'?d.placeId:null,reference:'',createdAt:new Date().toISOString()};
+ const old=q.records.find(x=>x.cat===cat&&x.date===date&&x.title===r.title&&x.status==='planned');
+ if(old)Object.assign(old,{...r,id:old.id});else q.records.unshift(r);
+ v9Event(status==='self_confirmed'?'self_confirm':'reminder_saved',cat,prov);
+ if(status==='self_confirmed')S.flags.booked=true;
+ UI.modal=null;q.section='records';S.tab='booking';render(true);
+ toast(status==='self_confirmed'?L('Booking record saved Your itinerary now protects this time.','예약 기록 완료 일정에서 이 시간이 보호됩니다.'):L('Reminder saved','준비 필요 항목으로 저장했어요'));
+}
+function setupFinalize(){const p=v9();if(!p.start||!p.end||p.end<p.start){toast(L('Check travel dates','여행 시작·종료일을 확인하세요'));return}const len=Math.round((new Date(p.end+'T12:00:00')-new Date(p.start+'T12:00:00'))/864e5)+1;if(len>30){toast(L('Up to 30 days supported','최대 30일 여행을 지원합니다'));return}
+ S.days=Math.max(1,Math.min(10,len));S.day=Math.min(S.days,S.day);p.drafts={};
+ if(p.cities==='seoul-busan'){for(const x of ['busan-haeundae','busan-gamcheon','busan-gwangalli'])if(!S.saved.includes(x))S.saved.push(x);if(S.days>=4&&!(S.itinerary[4]||[]).length)S.itinerary[4]=['busan-haeundae','busan-gwangalli'];if(S.days>=5&&!(S.itinerary[5]||[]).length)S.itinerary[5]=['busan-gamcheon']}
+ UI.modal=null;render(true);toast(p.records.length?L('Trip updated. Recheck existing booking dates.','여행 변경 완료. 기존 예약일을 다시 확인하세요.'):L('Trip information saved','여행 정보가 반영됐어요'))}
+
+/* ---------- 17. 액션 디스패처 ---------- */
+function handle(a,el){
+ const id=el.dataset.id,idx=Number(el.dataset.index),cat=el.dataset.cat;
+ // 가상 장소는 실제 길찾기·예약 불가
+ if((a==='map'||a==='book-open')&&BY_ID[id]?.demo&&BY_ID[id]?.market==='domestic'){toast(L('Fictional sample place · no real map or booking','가상 샘플 장소는 실제 길찾기·예약이 불가능합니다'));return}
+ switch(a){
+ case 'backdrop':closeModal();break;
+ case 'language':G.language=G.language==='en'?'ko':'en';document.documentElement.lang=G.language;render(false);break;
+ case 'mode-switch':switchMode(id);break;
+ case 'mode-home':G.modeSelected=false;UI.modal=null;render(true);break;
+ case 'region-list':setModal('region-picker');break;
+ case 'region-switch':switchMode('domestic',id);break;
+ case 'controls':setModal('controls');break;
+ case 'nav':S.tab=id;if(id==='today'&&S.phase==='before')S.phase='during';UI.modal=null;render(true);break;
+ case 'set-phase':S.phase=id;S.scenario=null;UI.modal=null;S.tab=id==='before'?'discover':'today';render(true);break;
+ case 'import-open':S.importMode='demo';setModal('import');break;
+ case 'import-mode-open':S.importMode=id;setModal('import');break;
+ case 'import-preset':S.importPreset=id;S.importMode='demo';setModal('import');break;
+ case 'select-preset':S.importPreset=id;renderModal();break;
+ case 'import-mode':S.importMode=id;renderModal();break;
+ case 'analyze':startAnalysis();break;
+ case 'basket-save-only':{const c=makeClip();if(!c)return;UI.modal=null;S.tab='basket';S.basketFilter='all';render(true);toast(L('Original saved to basket','원본 콘텐츠를 여행 바구니에 담았어요'));break}
+ case 'go-basket':S.tab='basket';UI.modal=null;render(true);break;
+ case 'basket-filter':S.basketFilter=id;render(false);break;
+ case 'basket-view':setModal('clip-detail',{id});break;
+ case 'basket-analyze':startAnalysis(id);break;
+ case 'basket-select':S.basketSelected=S.basketSelected.includes(id)?S.basketSelected.filter(x=>x!==id):[...S.basketSelected,id];if(UI.modal)renderModal();render(false);break;
+ case 'basket-select-all':S.basketSelected=S.clips.filter(c=>c.confirmedIds?.length).map(c=>c.id);render(false);toast(L(`${S.basketSelected.length} confirmed clips selected`,`확인된 스크랩 ${S.basketSelected.length}개를 선택했어요`));break;
+ case 'basket-clear':S.basketSelected=[];render(false);break;
+ case 'basket-day':S.basketDay=Number(id);render(false);break;
+ case 'basket-to-day':basketToDay();break;
+ case 'basket-delete':setModal('confirm',{title:L('Remove this clip from the basket?','이 스크랩을 바구니에서 삭제할까요?'),desc:L('The original screenshot or link will be removed from this device.','원본 캡처·링크가 이 기기에서 삭제됩니다.'),onYes:()=>{S.clips=S.clips.filter(c=>c.id!==id);S.basketSelected=S.basketSelected.filter(x=>x!==id);UI.modal=null;S.tab='basket';render(true);toast(L('Clip removed','스크랩을 삭제했어요'))}});break;
+ case 'confirm-yes':UI.modal?.onYes?.();break;
+ case 'confirm-place':importPlace(id);break;
+ case 'confirm-live':confirmLive(id);break;
+ case 'live-refresh':fetchDetail(id);toast(L('Checking official info','공식 정보를 다시 확인하는 중'));break;
+ case 'manual-search':UI.modal=null;S.tab='discover';render(true);setTimeout(()=>{const i=$('#placeSearch');if(i){i.scrollIntoView({block:'center'});i.focus()}},80);break;
+ case 'save':if(!BY_ID[id])return;if(S.saved.includes(id)){S.saved=S.saved.filter(x=>x!==id);toast(L('Removed from saved places','저장 목록에서 삭제했어요'))}else{S.saved.push(id);toast(L('Saved to your wishlist','위시리스트에 저장했어요'))}render(false);break;
+ case 'filter':S.filter=id;render(false);break;
+ case 'detail':setModal('detail',{id});break;
+ case 'map':setModal('map',{id});break;
+ case 'book-open':if(!dom()){goCategory('activity',id)}else setModal('book',{id});break;
+ case 'book-provider':{const p=BY_ID[id];if(el.dataset.provider==='naver')openUrl('https://map.naver.com/p/search/'+encodeURIComponent(p.ko+' 예약'));else if(el.dataset.provider==='klook')openUrl('https://www.klook.com/search/?query='+encodeURIComponent(p.en));else openUrl('https://www.trip.com/travel-guide/?locale=en-US');break}
+ case 'book-confirm':{const time=$('#bookTime')?.value||'14:00';S.bookings=S.bookings.filter(b=>b.place!==id);S.bookings.push({place:id,time});S.flags.booked=true;setModal('booked',{id});save();toast(L('Reservation note saved','예약 메모를 저장했어요'));break}
+ case 'days-minus':S.days=Math.max(1,S.days-1);S.day=Math.min(S.day,S.days);S.basketDay=Math.min(S.basketDay,S.days);render(false);break;
+ case 'days-plus':S.days=Math.min(dom()?4:10,S.days+1);render(false);break;
+ case 'generate':generatePlan();break;
+ case 'day':S.day=Number(id);render(false);break;
+ case 'how-route':setModal('how-route');break;
+ case 'stop-up':case 'stop-down':{const arr=S.itinerary[S.day]||[],j=a==='stop-up'?idx-1:idx+1;if(j>=0&&j<arr.length){[arr[idx],arr[j]]=[arr[j],arr[idx]];render(false)}break}
+ case 'stop-remove':(S.itinerary[S.day]||[]).splice(idx,1);render(false);toast(L('Stop removed','일정에서 장소를 삭제했어요'));break;
+ case 'mark-visit':S.visited=S.visited.includes(id)?S.visited.filter(x=>x!==id):[...S.visited,id];S.flags.visited=S.visited.length>0;render(false);if(S.visited.includes(id))toast(L('Nice! Visit recorded','방문 완료! 기록에 담았어요'));break;
+ case 'scenario':triggerScenario(id);break;
+ case 'scenario-review':if(S.scenario)setModal('scenario',{id:S.scenario});break;
+ case 'scenario-choice':S.scenarioChoice=id;renderModal();break;
+ case 'scenario-apply':applyScenario(id);break;
+ case 'scenario-cancel':S.scenario=null;closeModal();render(false);break;
+ case 'scenario-finish':S.flags.rescued=true;S.scenario=null;UI.modal=null;render(false);toast(L('Back to your trip','여행을 계속합니다'));break;
+ case 'alert-review':S.scenario=id;S.scenarioChoice=SCENARIOS[id]?.choices[0]||null;S.phase='during';S.tab='today';UI.modal={type:'scenario',id};S.alerts.forEach(x=>{if(x.scenario===id)x.read=true});render(true);break;
+ case 'read-all':S.alerts.forEach(x=>x.read=true);render(false);break;
+ case 'restroom-map':{const p=BY_ID[(S.itinerary[S.day]||[])[0]]||BY_ID[dom()?cfg().start[0]:'seoul-forest'];openUrl('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(dom()?p.ko+' 근처 공중화장실':`public restroom near ${p.en} Korea`));break}
+ case 'smoking-map':{const p=BY_ID[(S.itinerary[S.day]||[])[0]]||BY_ID[dom()?cfg().start[0]:'seoul-forest'];const q=`${p.ko} 인근 지정 흡연구역`;openUrl(el.dataset.provider==='naver'?'https://map.naver.com/p/search/'+encodeURIComponent(q):'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q));break}
+ case 'share':shareTrip();break;
+ case 'demo-visits':S.visited=dom()?cfg().start.slice(0,2):['seongsu-cafe','seoul-forest'];S.flags.visited=true;render(false);break;
+ case 'modal-close':closeModal();break;
+ case 'credits':setModal('credits');break;
+ case 'theme-set':G.theme=id;applyTheme();save();renderModal();toast(L('Theme changed','테마를 바꿨어요'));break;
+ case 'reset-request':setModal('reset-confirm');break;
+ case 'reset-confirmed':store.del(profileKey());loadProfile();buildScenarios();UI.modal=null;render(true);toast(L('Reset complete · checklist 0/7','초기화 완료 · 기능 점검표 0/7'));break;
+ case 'local-offer':setModal('local-offer',{id});break;
+ case 'local-offer-search':{const c=cfg();openUrl(id==='stay'?'https://www.booking.com/searchresults.html?ss='+encodeURIComponent(c.en+', South Korea'):id==='activity'?'https://www.klook.com/search/?query='+encodeURIComponent(c.en):'https://map.naver.com/p/search/'+encodeURIComponent(c.ko+' 팝업스토어'));break}
+ // 점검표 바로가기
+ case 'go-trip':UI.modal=null;S.tab='trip';render(true);break;
+ case 'go-book':if(!dom())openCenter('overview');else{const p=regionPlaces().find(p=>p.book&&!p.demo)||regionPlaces()[0];setModal('book',{id:p.id})}break;
+ case 'go-today':S.phase='during';S.tab='today';UI.modal=null;render(true);break;
+ case 'go-scenario':triggerScenario('rain');break;
+ case 'go-after':S.phase='after';S.tab='today';UI.modal=null;render(true);break;
+ // v9
+ case 'v9-center':openCenter(id);break;
+ case 'v9-setup':setModal('v9-setup');break;
+ case 'v9-setup-save':setupFinalize();break;
+ case 'v9-docs':v9().docChecked=!v9().docChecked;v9Event('docs_check','documents',String(v9().docChecked));render(false);break;
+ case 'v9-open':goCategory(id);break;
+ case 'v9-pick':if(V9_CORE[cat]&&/^[a-zA-Z]+$/.test(el.dataset.field)){draft(cat)[el.dataset.field]=el.dataset.value;save();renderModal()}break;
+ case 'v9-plan':draft(cat).plan=id;save();renderModal();break;
+ case 'v9-next':{const m=UI.modal,d=draft(m.cat);if(m.cat==='hotel'&&m.step===0&&d.checkin>=d.checkout){toast(L('Checkout must be later','체크아웃 날짜가 체크인보다 빨라요'));return}if(m.cat==='train'&&m.step===0&&d.from===d.to){toast(L('Departure and arrival cannot match','출발지와 도착지는 달라야 합니다'));return}m.step=Math.min(3,m.step+1);renderModal();$('#modal .sheet').scrollTop=0;break}
+ case 'v9-back':UI.modal.step=Math.max(0,UI.modal.step-1);renderModal();break;
+ case 'v9-go':UI.modal.step=Math.max(0,Math.min(3,Number(id)||0));renderModal();break;
+ case 'v9-provider':{const o=(V9_PROVIDERS[cat]||[]).find(x=>x.id===id);if(!o)return;draft(cat).provider=id;v9Event('provider_click',cat,o.name);openUrl(o.url,el);toast(L('Provider opened - purchase not confirmed','예약처를 열었어요. 구매 완료는 아닙니다'));setTimeout(renderModal,50);break}
+ case 'v9-selfconfirm':bookingRecord(id,'self_confirmed');break;
+ case 'v9-pending':if(!['esim','hotel','airport','activity','train'].includes(id)){v9().states[id]='planned';v9Event('reminder_saved',id,'non-core');UI.modal=null;openCenter('checklist');toast(L('Added to reminders','준비 항목으로 저장했어요'))}else bookingRecord(id,'planned');break;
+ case 'v9-record-edit':setModal('v9-record',{id});break;
+ case 'v9-status':{const r=v9().records.find(x=>x.id===id);if(r){r.status=el.dataset.value;if(CONFIRMED.includes(r.status))S.flags.booked=true;v9Event('status_change',r.cat,r.status);save();renderModal()}break}
+ case 'v9-record-save':{const r=v9().records.find(x=>x.id===id);if(r){for(const f of ['date','time','reference']){const inp=$(`#modal [data-rf="${f}"]`);if(inp){if(f==='reference')r[f]=inp.value.slice(0,40);else if(inp.value)r[f]=inp.value}}v9Event('record_updated',r.cat,r.status);toast(anchorWarning(dayIndex(r.date))?L('Saved - check overlapping bookings','저장했어요. 예약시간 충돌을 확인하세요'):L('Record updated','예약 상태가 수정됐어요'))}UI.modal=null;openCenter('records');break}
+ case 'v9-record-delete':setModal('confirm',{title:L('Delete this booking record?','이 예약 기록을 삭제할까요?'),desc:L('Only the record in this app is removed; your actual booking is unaffected.','앱 안의 기록만 삭제되며 실제 예약에는 영향이 없습니다.'),onYes:()=>{const old=v9().records.find(r=>r.id===id);v9().records=v9().records.filter(r=>r.id!==id);v9Event('record_deleted',old?.cat||'unknown');openCenter('records')}});break;
+ }
+}
+function goCategory(cat,placeId=''){if(!V9_CORE[cat])return;if(cat==='activity'&&placeId)draft('activity').placeId=placeId;v9Event('detail_view',cat,placeId||'category');setModal('v9-wizard',{cat,step:0})}
+
+/* ---------- 18. 이벤트 ---------- */
+document.addEventListener('click',e=>{const a=e.target.closest('[data-action]');if(!a)return;if(a.tagName==='A'){handle(a.dataset.action,a);return}if(a.dataset.action==='backdrop'&&e.target!==a)return;e.preventDefault();handle(a.dataset.action,a)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='socialLink'){UI.importLink=t.value;return}if(t.id==='placeSearch'){S.search=t.value;const n=$('#placeResults');if(n)n.innerHTML=resultsHtml();save()}});
+document.addEventListener('change',e=>{const x=e.target;
+ if(x.id==='uploadPhoto'){const f=x.files?.[0];if(!f)return;if(f.size>12*1024*1024){toast(L('Choose an image under 12MB','12MB 이하의 이미지를 선택하세요'));return}UI.uploadFile=f.name;const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,520/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(img.width*sc));cv.height=Math.max(1,Math.round(img.height*sc));cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);UI.photoPreview=cv.toDataURL('image/jpeg',.8);const s2=Math.min(1,1280/Math.max(img.width,img.height)),c2=document.createElement('canvas');c2.width=Math.max(1,Math.round(img.width*s2));c2.height=Math.max(1,Math.round(img.height*s2));c2.getContext('2d').drawImage(img,0,0,c2.width,c2.height);UI.photoAnalyze=c2.toDataURL('image/jpeg',.82);renderModal()};img.onerror=()=>toast(L('Could not read the image','이미지를 읽을 수 없어요'));img.src=String(rd.result)};rd.readAsDataURL(f);return}
+ if(x.dataset.v9Field){const c=x.dataset.v9Cat,f=x.dataset.v9Field;if(V9_CORE[c]&&/^[a-zA-Z]+$/.test(f)){draft(c)[f]=x.value;save();renderModal()}}
+ if(x.dataset.v9Setup){const f=x.dataset.v9Setup;if(['start','end','party','cities','airport','bags','hotelArea','arrivalTime'].includes(f)){v9()[f]=f==='party'||f==='bags'?Math.max(1,Number(x.value)||1):x.value;save()}}
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.modal){closeModal();return}const r=e.target.closest&&e.target.closest('[role="button"][data-action]');if(r&&e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();handle(r.dataset.action,r)}});
+
+/* ---------- 19. 시작 ---------- */
+document.documentElement.lang=G.language;
+applyTheme();
+loadProfile();buildScenarios();render();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "name": "Jay's Trip · 여행 바구니 & 일정",
+  "short_name": "Jay's Trip",
+  "description": "SNS에서 저장한 장소를 여행 일정으로 — 바구니·동선 최적화·돌발 상황 대응·예약 준비",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3EEE3",
+  "theme_color": "#F3EEE3",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
