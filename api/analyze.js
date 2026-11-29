@@ -84,8 +84,14 @@ async function pageClues(url) {
 
 // 글에서 지역 이름을 뽑습니다: "속초 <옛날수제비>"의 속초, #속초맛집·#속초여행의 속초 등
 export function regionsFromText(text) {
+  // 인스타 미리보기 제목은 '계정 이름 : "캡션"' 형태라 계정 이름(예: 서울맛집 강릉맛집)은 빼고 캡션만 봅니다.
+  const ci = text.indexOf(': "');
+  if (ci >= 0 && ci < 200) text = text.slice(ci + 3);
+  // "속초 <가게>"처럼 가게 이름에 붙은 지역이 있으면 그것만 씁니다.
+  const strong = new Set();
+  for (const m of text.matchAll(/([가-힣]{2,4})\s*[<〈《][^>〉》\n]{2,24}[>〉》]/g)) strong.add(m[1]);
+  if (strong.size) return [...strong].slice(0, 3);
   const out = new Set();
-  for (const m of text.matchAll(/([가-힣]{2,4})\s*[<〈《][^>〉》\n]{2,24}[>〉》]/g)) out.add(m[1]);
   for (const m of text.matchAll(/#([가-힣]{2,4}?)(?:맛집|카페|여행|여행코스|가볼만한곳|핫플|데이트|바다)(?![가-힣])/g)) out.add(m[1]);
   for (const m of text.matchAll(/(서울|부산|제주|강릉|속초|여수|경주|전주|대구|대전|광주|인천|수원|양양|통영|춘천|포항|남해|거제|군산|목포|가평|평창|울산|애월|성수|홍대|을지로|해운대)/g)) out.add(m[1]);
   return [...out].filter((r) => !/^(로컬|국내|해외|주말|오늘|찐|감성|칼국수)$/.test(r)).slice(0, 4);
