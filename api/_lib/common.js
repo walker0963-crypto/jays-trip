@@ -162,3 +162,48 @@ export async function searchPlace(k, query, size = 3) {
   }
   return { error: 'no provider', places: [] };
 }
+
+// ---------- 링크 미리보기 이미지 ----------
+// 게시물의 대표 이미지(og:image, 유튜브 썸네일)를 서버가 받아 data URL로 돌려줍니다.
+// 인스타그램 이미지 주소는 서명이 붙어 며칠 뒤 만료되므로, 앱에는 주소가 아니라 이미지 자체를 저장해요.
+export async function fetchImageData(imgUrl, maxBytes = 2_500_000) {
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(imgUrl, { signal: ctl.signal, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; JaysTripBot/1.0)' } });
+    clearTimeout(t);
+    const type = (r.headers.get('content-type') || '').split(';')[0];
+    if (!r.ok || !/^image\/(jpeg|png|webp|gif)$/.test(type)) return '';
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length > maxBytes) return '';
+    return `data:${type};base64,${buf.toString('base64')}`;
+  } catch (e) {
+    return '';
+  }
+}
+
+export function youtubeIdOf(u) {
+  try {
+    const x = new URL(u);
+    if (/youtu\.be$/.test(x.hostname)) return x.pathname.slice(1).split('/')[0];
+    if (/youtube\.com$/.test(x.hostname)) {
+      if (x.searchParams.get('v')) return x.searchParams.get('v');
+      const m = x.pathname.match(/\/(shorts|embed|live)\/([\w-]{6,})/);
+      if (m) return m[2];
+    }
+  } catch (e) {}
+  return null;
+}
+
+export function ogImageOf(html) {
+  const tag = html.match(/<meta[^>]+(?:property|name)=["'](?:og:image|og:image:url|twitter:image)["'][^>]*>/i)?.[0];
+  const v = tag?.match(/content=["']([^"']*)["']/i)?.[1] || '';
+  return v.replace(/&amp;/g, '&');
+}
+
+export async function previewImageUrl(url) {
+  const yid = youtubeIdOf(url);
+  if (yid) return `https://i.ytimg.com/vi/${yid}/hqdefault.jpg`;
+  const r = await getJSON(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; JaysTripBot/1.0)', 'Accept-Language': 'ko,en;q=0.8' }, redirect: 'follow' }, 6000);
+  return r.text ? ogImageOf(r.text.slice(0, 400000)) : '';
+}

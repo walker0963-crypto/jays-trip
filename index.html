@@ -626,7 +626,7 @@ function renderDiscover(){
  <p class="foot">${L('Hours, prices and AI matches are samples. Check before you go.','영업시간·가격·AI 후보는 예시입니다. 방문 전 확인하세요.')}</p></div>`;
 }
 
-function renderBasket(){
+function renderBasket(){setTimeout(fillThumbs,0);
  const conf=S.clips.filter(c=>c.confirmedIds?.length).length,pend=S.clips.length-conf;
  const shown=S.clips.filter(c=>S.basketFilter==='all'||(S.basketFilter==='confirmed'&&c.confirmedIds?.length)||(S.basketFilter==='pending'&&!c.confirmedIds?.length));
  const n=S.basketSelected.length;
@@ -895,8 +895,11 @@ function startAnalysis(existing){const big=UI.photoAnalyze;const c=existing?S.cl
  fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal}).then(r=>r.ok||r.status===429?r.json():Promise.reject(r.status)).then(d=>{clearTimeout(tm);if(UI.modal?.type!=='analysis'||S.activeClipId!==c.id)return;
   if(d.error){UI.modal.loading=false;UI.modal.live={candidates:[],steps:[d.error]};renderModal();return}
   if(d.demo){simAnalysis(c);return}
-  c.liveCandidates=(d.candidates||[]).slice(0,5);save();UI.modal.loading=false;UI.modal.live=d;UI.modal.live.candidates=c.liveCandidates;renderModal()})
+  c.liveCandidates=(d.candidates||[]).slice(0,5);if(d.thumb)setClipThumb(c,d.thumb);save();UI.modal.loading=false;UI.modal.live=d;UI.modal.live.candidates=c.liveCandidates;renderModal()})
  .catch(()=>{clearTimeout(tm);if(UI.modal?.type==='analysis')simAnalysis(c)})}
+function shrinkImage(src,max,cb){const im=new Image();im.onload=()=>{const sc=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL('image/jpeg',.8))};im.onerror=()=>cb('');im.src=src}
+function setClipThumb(c,data){if(!data||c.thumb)return;shrinkImage(data,520,t=>{if(!t)return;c.thumb=t;save();if(S.tab==='basket'&&!UI.modal)render()})}
+function fillThumbs(){if(!/^https?:$/.test(location.protocol))return;S.clips.filter(c=>c.mode==='link'&&c.url&&!c.thumb&&!c.thumbTried).slice(0,3).forEach(c=>{c.thumbTried=true;fetch('/api/thumb',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:c.url})}).then(r=>r.ok?r.json():{}).then(d=>setClipThumb(c,d.thumb)).catch(()=>{})});save()}
 function confirmLive(i){const c=S.clips.find(x=>x.id===S.activeClipId);const cand=(UI.modal?.live?.candidates||c?.liveCandidates||[])[Number(i)];if(!cand)return;const id=addLive(cand);importPlace(id);fetchDetail(id)}
 function fetchDetail(id){const p=BY_ID[id];if(!p||!p.live)return;fetch('/api/detail',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:p.ko,lat:p.lat,lng:p.lng})}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{p.hours=d.hours||'';p.closed=d.closed||'';p.price=d.price||'';p.menu=d.menu||'';p.station=d.station?`${d.station.name}${d.station.meters?` · ${d.station.meters}m`:''}`:'';p.infoSrc=d.source||'';p.checkedAt=d.checkedAt||'';saveLive();if(UI.modal?.type==='detail'&&UI.modal.id===id)renderModal();if(d.hours||d.closed)toast(L('Opening info added from official data','공식 데이터에서 운영 정보를 가져왔어요'))}).catch(()=>{})}
 function importPlace(id){if(!BY_ID[id])return;const c=S.clips.find(x=>x.id===S.activeClipId);if(c){c.confirmedIds=c.confirmedIds||[];if(!c.confirmedIds.includes(id))c.confirmedIds.push(id)}if(!S.saved.includes(id))S.saved.push(id);S.flags.imported=true;UI.modal=null;S.tab='basket';S.basketFilter='all';if(c&&!S.basketSelected.includes(c.id))S.basketSelected.push(c.id);render(true);toast(L('Place confirmed The original stays in your basket.','장소를 확인했어요 원본도 바구니에 남아있습니다.'))}

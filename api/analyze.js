@@ -8,7 +8,7 @@
 // 3) 못 찾았거나 캡처 이미지면 그때만 Claude를 불러 장소 후보를 읽게 합니다.
 // AI는 "어디인지"만 추정합니다. 영업시간·요금은 /api/detail 이 공식 데이터에서 가져와요.
 
-import { keys, send, overLimit, getJSON, searchPlace, placeProvider, env } from './_lib/common.js';
+import { keys, send, overLimit, getJSON, searchPlace, placeProvider, env, fetchImageData, ogImageOf } from './_lib/common.js';
 
 export const config = { maxDuration: 30 };
 
@@ -44,12 +44,13 @@ async function youtubeClues(id, k) {
         title: s.title || '',
         text: [s.title, s.description, (s.tags || []).map((t) => '#' + t).join(' ')].filter(Boolean).join('\n'),
         location: it.recordingDetails?.locationDescription || '',
+        image: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
       };
     }
   }
   // 키가 없어도 제목은 무료 oEmbed로 받을 수 있어요.
   const r = await getJSON(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + id)}`);
-  if (r.data?.title) return { source: 'YouTube oEmbed', title: r.data.title, text: r.data.title, location: '' };
+  if (r.data?.title) return { source: 'YouTube oEmbed', title: r.data.title, text: r.data.title, location: '', image: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` };
   return null;
 }
 
@@ -77,9 +78,10 @@ async function pageClues(url) {
   const html = r.text.slice(0, 400000);
   const title = metaContent(html, 'og:title') || decodeEntities(html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] || '');
   const desc = metaContent(html, 'og:description') || metaContent(html, 'description');
+  const image = ogImageOf(html);
   const text = [title, desc].filter(Boolean).join('\n').trim();
   if (!text || /log ?in|로그인/i.test(title) && !desc) return null;
-  return { source: '공개 미리보기', title, text, location: '' };
+  return { source: '공개 미리보기', title, text, location: '', image };
 }
 
 // 글에서 지역 이름을 뽑습니다: "속초 <옛날수제비>"의 속초, #속초맛집·#속초여행의 속초 등
@@ -193,6 +195,8 @@ export default async function handler(req, res) {
 
   const steps = [];
   let clues = null;
+  let thumbP = null;
+  const reply = async (body) => send(res, 200, { ...body, thumb: thumbP ? await thumbP : '' });
   lastKakaoError = '';
 
   if (mode === 'link') {
@@ -200,6 +204,7 @@ export default async function handler(req, res) {
     const yid = youtubeId(url);
     clues = yid ? await youtubeClues(yid, k) : await pageClues(url);
     steps.push(clues ? `${clues.source}에서 글을 읽음` : '링크에서 글을 읽지 못함(비공개·로그인 필요일 수 있음)');
+    if (clues?.image) thumbP = fetchImageData(clues.image);
 
     if (clues) {
       const names = namesFromText(clues.text, clues.location);
@@ -211,7 +216,7 @@ export default async function handler(req, res) {
         const found = await searchNames(k, names, regions.length ? `게시물 글 · 지역 ${regions.join(', ')}` : '게시물 글', regions);
         steps.push(lastKakaoError ? `${pname} 검색 실패(${lastKakaoError})` : `글에서 뽑은 이름 ${names.length}개로 ${pname} 검색 → ${found.length}곳`);
         if (found.some((f) => f.confidence >= 0.6)) {
-          return send(res, 200, { demo: false, usedAI: false, candidates: found, clues: { title: clues.title, source: clues.source }, steps });
+          return reply({ demo: false, usedAI: false, candidates: found, clues: { title: clues.title, source: clues.source }, steps });
         }
       }
     }
@@ -219,10 +224,10 @@ export default async function handler(req, res) {
 
   if (!k.anthropic) {
     steps.push('ANTHROPIC_API_KEY 없음: 이미지·자유 문장 분석은 건너뜀');
-    return send(res, 200, { demo: false, usedAI: false, candidates: [], clues: clues && { title: clues.title, source: clues.source }, steps });
+    return reply({ demo: false, usedAI: false, candidates: [], clues: clues && { title: clues.title, source: clues.source }, steps });
   }
   if (mode === 'link' && !clues) {
-    return send(res, 200, { demo: false, usedAI: false, candidates: [], clues: null, steps, hint: '캡처 이미지로 올리면 더 잘 찾아요.' });
+    return reply({ demo: false, usedAI: false, candidates: [], clues: null, steps, hint: '캡처 이미지로 올리면 더 잘 찾아요.' });
   }
 
   const ai = await askClaude(k, clues?.text || '', mode === 'photo' ? image : '');
@@ -239,5 +244,5 @@ export default async function handler(req, res) {
   const seen = new Set();
   const candidates = found.filter((f) => (seen.has(f.kakaoId) ? false : seen.add(f.kakaoId))).slice(0, 5);
   steps.push(`${pname} 검색 → ${candidates.length}곳`);
-  return send(res, 200, { demo: false, usedAI: true, candidates, clues: clues && { title: clues.title, source: clues.source }, steps });
+  return reply({ demo: false, usedAI: true, candidates, clues: clues && { title: clues.title, source: clues.source }, steps });
 }
