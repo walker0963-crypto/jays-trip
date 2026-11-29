@@ -57,7 +57,15 @@ function metaContent(html, name) {
   const re = new RegExp(`<meta[^>]+(?:property|name)=["']${name}["'][^>]*>`, 'i');
   const tag = html.match(re)?.[0];
   const v = tag?.match(/content=["']([^"']*)["']/i)?.[1];
-  return v ? v.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>') : '';
+  return v ? decodeEntities(v) : '';
+}
+
+// 인스타그램 미리보기는 한글을 &#xc18d; 같은 숫자 코드로 보내요. 원래 글자로 되돌립니다.
+export function decodeEntities(v) {
+  return String(v || '')
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
 }
 
 async function pageClues(url) {
@@ -67,7 +75,7 @@ async function pageClues(url) {
   }, 6000);
   if (!r.ok || !r.text) return null;
   const html = r.text.slice(0, 400000);
-  const title = metaContent(html, 'og:title') || html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] || '';
+  const title = metaContent(html, 'og:title') || decodeEntities(html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] || '');
   const desc = metaContent(html, 'og:description') || metaContent(html, 'description');
   const text = [title, desc].filter(Boolean).join('\n').trim();
   if (!text || /log ?in|로그인/i.test(title) && !desc) return null;
@@ -81,14 +89,18 @@ export function namesFromText(text, location) {
     s = String(s || '').replace(/[#📍]/g, '').replace(/\s+/g, ' ').trim();
     if (s.length < 2 || s.length > 30) return;
     if (GENERIC.has(s.toLowerCase())) return;
+    if (/^instagram|^youtube|^tiktok/i.test(s)) return;
     if (!out.includes(s)) out.push(s);
   };
   if (location) add(location);
+  // 지역 <가게이름>, 지역 [가게이름] 형식: "속초 <옛날수제비>" → "속초 옛날수제비", "옛날수제비"
+  for (const m of text.matchAll(/([가-힣]{2,6})?\s*[<〈《]([^>〉》\n]{2,24})[>〉》]/g)) { if (m[1]) add(`${m[1]} ${m[2]}`); add(m[2]); }
   for (const m of text.matchAll(/📍\s*([^\n|#,·]{2,30})/g)) { add(m[1].split(/\s/)[0]); add(m[1]); }
   for (const m of text.matchAll(/(?:장소|위치|가게|상호|매장)\s*[:：]\s*([^\n|#,]{2,30})/g)) add(m[1]);
-  for (const m of text.matchAll(/[\[「『"“]([^\]」』"”\n]{2,24})[\]」』"”]/g)) add(m[1]);
-  for (const m of text.matchAll(/#([0-9A-Za-z가-힣_]{2,24})/g)) add(m[1].replace(/_/g, ' '));
-  return out.slice(0, 6);
+  for (const m of text.matchAll(/[\[「『【]([^\]」』】\n]{2,24})[\]」』】]/g)) add(m[1]);
+  // 해시태그는 '속초맛집'처럼 지역+업종 조합이 많아서 그런 태그는 건너뜁니다.
+  for (const m of text.matchAll(/#([0-9A-Za-z가-힣_]{2,24})/g)) { const t = m[1]; if (/(맛집|카페|여행|코스|투어|추천|스타그램|데이트|여행지|핫플)$/.test(t) && t.length <= 8) continue; add(t.replace(/_/g, ' ')); }
+  return out.slice(0, 7);
 }
 
 const norm = (s) => String(s || '').replace(/\s+/g, '').toLowerCase();
