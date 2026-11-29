@@ -82,6 +82,15 @@ async function pageClues(url) {
   return { source: '공개 미리보기', title, text, location: '' };
 }
 
+// 글에서 지역 이름을 뽑습니다: "속초 <옛날수제비>"의 속초, #속초맛집·#속초여행의 속초 등
+export function regionsFromText(text) {
+  const out = new Set();
+  for (const m of text.matchAll(/([가-힣]{2,4})\s*[<〈《][^>〉》\n]{2,24}[>〉》]/g)) out.add(m[1]);
+  for (const m of text.matchAll(/#([가-힣]{2,4}?)(?:맛집|카페|여행|여행코스|가볼만한곳|핫플|데이트|바다)(?![가-힣])/g)) out.add(m[1]);
+  for (const m of text.matchAll(/(서울|부산|제주|강릉|속초|여수|경주|전주|대구|대전|광주|인천|수원|양양|통영|춘천|포항|남해|거제|군산|목포|가평|평창|울산|애월|성수|홍대|을지로|해운대)/g)) out.add(m[1]);
+  return [...out].filter((r) => !/^(로컬|국내|해외|주말|오늘|찐|감성|칼국수)$/.test(r)).slice(0, 4);
+}
+
 // 글자에서 장소 이름 후보를 규칙으로 뽑습니다. (📍줄, 괄호·따옴표, 해시태그)
 export function namesFromText(text, location) {
   const out = [];
@@ -106,7 +115,7 @@ export function namesFromText(text, location) {
 const norm = (s) => String(s || '').replace(/\s+/g, '').toLowerCase();
 
 let lastKakaoError = '';
-async function searchNames(k, names, reason) {
+async function searchNames(k, names, reason, regions = []) {
   const found = [];
   for (const q of names) {
     const { places, error } = await searchPlace(k, q, 3);
@@ -116,6 +125,12 @@ async function searchNames(k, names, reason) {
       found.push({ ...p, query: q, confidence: strong ? 0.8 : 0.5, reason });
     }
     if (found.filter((f) => f.confidence >= 0.8).length >= 3) break;
+  }
+  // 게시물에 지역이 나오면 그 지역 주소인 곳을 올리고, 다른 지역은 뺍니다.
+  if (regions.length) {
+    const inRegion = (f) => regions.some((r) => f.address.includes(r) || f.name.includes(r));
+    for (const f of found) f.confidence = Math.max(0.1, Math.min(0.95, f.confidence + (inRegion(f) ? 0.15 : -0.35)));
+    if (found.some(inRegion)) for (let i = found.length - 1; i >= 0; i--) if (!inRegion(found[i])) found.splice(i, 1);
   }
   const seen = new Set();
   return found
@@ -186,9 +201,10 @@ export default async function handler(req, res) {
       const head = String(clues.title || '').split(/\s[-|·:]\s|\s\|\s|｜/)[0].replace(/[#📍\[\]【】]/g, '').trim();
       if (head && head.length <= 30 && !names.includes(head)) names.push(head);
       if (names.length) {
-        const found = await searchNames(k, names, '게시물 글');
+        const regions = regionsFromText(clues.text);
+        const found = await searchNames(k, names, regions.length ? `게시물 글 · 지역 ${regions.join(', ')}` : '게시물 글', regions);
         steps.push(lastKakaoError ? `${pname} 검색 실패(${lastKakaoError})` : `글에서 뽑은 이름 ${names.length}개로 ${pname} 검색 → ${found.length}곳`);
-        if (found.some((f) => f.confidence >= 0.8)) {
+        if (found.some((f) => f.confidence >= 0.6)) {
           return send(res, 200, { demo: false, usedAI: false, candidates: found, clues: { title: clues.title, source: clues.source }, steps });
         }
       }
